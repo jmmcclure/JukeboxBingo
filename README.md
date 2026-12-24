@@ -40,12 +40,23 @@ Requires Spotify **Premium** for the playing account.
 | Space, Play/Pause | Next song |
 | R / V / C / M | Replay / Reveal / Check card / Menu |
 
-## Updating songs or cards
+## Print the cards
 
-Edit the kit CSVs/PDFs and the Spotify playlists, then regenerate the data:
+`tools/make_cards.py` prints 12 full-page jukebox cards per genre (US Letter, one card per sheet) from `web/data.js`, using the app's artwork, then checks every square of every PDF against the data.
 
 ```powershell
-pip install pymupdf
+pip install pymupdf playwright
+playwright install chromium
+python tools\make_cards.py "C:\Users\jason\OneDrive\Documents\Jukebox Bingo"
+```
+
+The layout is `tools/print/cards.html`.
+
+## Updating songs
+
+Edit the kit CSVs and the Spotify playlists, then refresh the data. Card grids are kept, so printed cards stay valid; the script stops if a card uses a song that is no longer in the CSV.
+
+```powershell
 python tools\build_data.py "C:\Users\jason\OneDrive\Documents\Jukebox Bingo"
 node --test
 ```

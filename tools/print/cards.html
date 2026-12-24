@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jukebox Bingo — Player Cards</title>
+<link rel="stylesheet" href="../../web/styles.css">
+<style>
+  /* US Letter at 96 px/in. No blurs: Chromium turns blurred shadows into bitmaps in PDFs. */
+  @page { size: 8.5in 11in; margin: 0; }
+  * { animation: none !important; transition: none !important; will-change: auto !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html { font-size: 16px; }
+  body { background: #fff; overflow: visible; }
+  .card { position: relative; width: 816px; height: 1056px; overflow: hidden; break-after: page; }
+  .card:last-child { break-after: auto; }
+  .cabinet-art { position: absolute; left: 29px; top: 29px; width: 758px; height: 998px; }
+  .twinkle, .tile-lit { opacity: 1; }
+  .shoot, svg svg .twinkle, .drift, svg svg [stroke="#120a05"], svg svg [fill="#fff3c9"] { display: none; }
+
+  .crown { position: absolute; left: 0; right: 0; top: 98px; height: 150px; text-align: center; }
+  .crown .script { display: block; font-size: 50px; text-shadow: 2px 3px 0 var(--edge); }
+  .crown .genre { font: 400 var(--name)/1 var(--display), serif; color: var(--a-hot); -webkit-text-stroke: 9px var(--edge); paint-order: stroke fill; margin-top: var(--lift); white-space: nowrap; }
+
+  .board { position: absolute; left: 77px; top: 252px; width: 662px; height: 622px; padding: 8px; border-radius: 16px; background: var(--edge); border: 4px solid var(--b);
+    display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 62px repeat(5, 1fr); gap: 5px; }
+  .head { display: grid; place-items: center; }
+  .ball { box-shadow: none; }
+  .head .ball { font-size: 25px; }
+  .square { background: #fff; color: var(--paper-ink); border-radius: 6px; border: solid var(--stripe); border-width: 5px 0; padding: 2px 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-width: 0; overflow: hidden; }
+  .square b { font-size: 21px; line-height: 1.04; font-weight: 700; max-width: 100%; }
+  .square span { font-size: 14.5px; line-height: 1.08; margin-top: 5px; color: #44414d; max-width: 100%; }
+  .square.free { background: var(--glass); border-color: var(--b); padding: 0; position: relative; }
+  .free .disc { position: absolute; inset: 0; margin: auto; width: 100px; height: 100px; }
+  .free .hub { position: absolute; inset: 0; margin: auto; width: 62px; height: 62px; border-radius: 50%; background: #fff; border: 3px solid var(--b); box-shadow: none; display: grid; place-items: center; font: 400 17px/1 Ball, sans-serif; color: var(--paper-ink); }
+
+  .base { position: absolute; left: 77px; right: 77px; top: 884px; height: 96px; display: grid; grid-template-columns: 94px 1fr 94px; align-items: center; gap: 14px; }
+  .number { position: relative; }
+  .number .ball { font-size: 40px; --c: var(--ballc); }
+  .plate { background: #fff; color: var(--paper-ink); border: solid var(--b); border-width: 5px 0; border-radius: 7px; height: 82px; padding: 5px 16px 7px; display: flex; flex-direction: column; justify-content: space-between; }
+  .plate .name { display: flex; align-items: flex-end; gap: 8px; font-weight: 700; font-size: 16px; height: 36px; }
+  .plate .name i { flex: 1; border-bottom: 2px solid var(--paper-ink); }
+  .plate p { font-size: 14px; text-align: center; }
+  .medallion { width: 92px; height: 92px; border-radius: 50%; background: var(--edge); border: 5px solid var(--b); display: grid; place-items: center; }
+  .medallion .emblem { width: 62px; }
+</style>
+</head>
+<body>
+<script src="../../web/data.js"></script>
+<script src="../../web/art.js"></script>
+<script>
+  // Tall cabinets: the same silhouettes as the app, stretched to a full page.
+  const spark = (x, y, k) => `<path fill="#ffe9a8" transform="translate(${x} ${y}) scale(${k})" d="M0-52 Q6-6 52 0 Q6 6 0 52 Q-6 6 -52 0 Q-6-6 0-52Z"/>`;
+  const swag = [0.12, 0.31, 0.5, 0.69, 0.88].map((t) => {
+    const x = (1 - t) ** 2 * 42 + 2 * t * (1 - t) * 105 + t * t * 172, y = (1 - t) ** 2 * 182 + 2 * t * (1 - t) * 236 + t * t * 140;
+    return `<circle cx="${x}" cy="${y + 7}" r="15" fill="#ffb347" opacity=".3"/><circle cx="${x}" cy="${y + 7}" r="5.5" fill="#ffe3a1"/>`;
+  }).join("");
+  const lights = `<path fill="none" stroke="#120a05" stroke-width="3" d="M42 182 Q105 236 172 140"/>${swag}`;
+  const bolt = `<path fill="#ff2b2b" stroke="#d5d9e6" stroke-width="4" stroke-linejoin="round" d="M196 98 L142 162 H172 L152 212 L212 142 H180Z"/>`;
+  const disco = `<path stroke="#d9c8f5" stroke-width="3" d="M196 40 V112"/><circle cx="196" cy="154" r="42" fill="#cdb8f2"/>
+    <g fill="none" stroke="#3a0a68" stroke-width="2.5"><path d="M196 112 V196 M154 154 H238 M160 133 H232 M160 175 H232"/><ellipse cx="196" cy="154" rx="15" ry="42"/><ellipse cx="196" cy="154" rx="30" ry="42"/><circle cx="196" cy="154" r="42"/></g>
+    <path fill="#fff" d="M182 121 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3Z"/>
+    <circle cx="112" cy="178" r="6" fill="#2de2e6"/><circle cx="130" cy="136" r="4" fill="#ffe14d"/><circle cx="262" cy="104" r="5" fill="#ff3ea5"/><circle cx="82" cy="206" r="4" fill="#ff3ea5"/>`;
+  const mirror = (art) => `${art}<g transform="translate(758 0) scale(-1 1)">${art}</g>`;
+  const TALL = {
+    disney: { name: "62px", lift: "16px", path: "M4 962 V214 C4 116 130 88 240 60 C312 42 354 32 379 4 C404 32 446 42 518 60 C628 88 754 116 754 214 V962 Q754 994 722 994 H36 Q4 994 4 962Z",
+      deco: mirror(spark(262, 100, 0.34) + spark(205, 124, 0.16) + spark(82, 168, 0.32) + spark(112, 138, 0.14) + spark(56, 206, 0.16)) },
+    country: { name: "84px", lift: "2px", path: "M4 962 V172 Q4 132 44 132 H116 V92 Q116 4 379 4 Q642 4 642 92 V132 H714 Q754 132 754 172 V962 Q754 994 722 994 H36 Q4 994 4 962Z",
+      deco: mirror(lights) },
+    rock: { name: "104px", lift: "0px", path: "M4 962 V186 L92 62 H226 L379 4 L532 62 H666 L754 186 V962 Q754 994 722 994 H36 Q4 994 4 962Z", deco: mirror(bolt) },
+    pop: { name: "98px", lift: "-6px", path: "M4 962 V320 C4 110 170 4 379 4 C588 4 754 110 754 320 V962 Q754 994 722 994 H36 Q4 994 4 962Z", deco: mirror(disco) },
+  };
+  const BALLS = ["#2f7df6", "#ee2f3c", "#f59a16", "#1fa85a", "#9a43e0"];
+  const FILL = { disney: ["#0b1040", "#4a3794"], country: ["#2c1508", "#2c1508"], rock: ["#0a0a0c", "#260809"], pop: ["#2f0757", "#c42689"] };
+  const Art = window.BingoArt, esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  function cardHtml(g, card, n) {
+    const t = TALL[g.id], id = `${g.id}-${n}`, [top, bottom] = FILL[g.id];
+    const squares = card.map((si, i) => {
+      if (si === null) return `<div class="square free">${Art.record(g.id)}<div class="hub">FREE</div></div>`;
+      const s = g.songs[si];
+      return `<div class="square" style="--stripe:var(--${(i % 5 + Math.floor(i / 5)) % 2 ? "b" : "a"})"><b>${esc(s.title).replace("fragilistic", "fragilistic&shy;")}</b><span>${esc(s.sub)}</span></div>`;
+    }).join("");
+    return `<section class="card" data-theme="${g.id}" style="--name:${t.name};--lift:${t.lift};--ballc:${BALLS[(n - 1) % 5]}">
+      <svg class="cabinet-art" viewBox="0 0 758 998">
+        <defs><linearGradient id="fill-${id}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient><clipPath id="in-${id}"><path d="${t.path}"/></clipPath></defs>
+        ${Art.tubes(t.path, "tube-" + id, `<rect width="758" height="998" fill="url(#fill-${id})"/><svg width="758" height="998" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">${Art.scene(g.id)}</svg>${t.deco}`)}
+      </svg>
+      <div class="crown"><span class="script">Jukebox</span><div class="genre">${esc(g.name)}</div></div>
+      <div class="board">${[..."BINGO"].map((c, i) => `<div class="head">${Art.ball(c, "b" + i)}</div>`).join("")}${squares}</div>
+      <div class="base"><div class="number">${Art.ball(n)}</div>
+        <div class="plate"><div class="name">NAME <i></i></div><p>Card ${n} of ${g.cards.length} · Five in a row, any direction, wins!</p></div>
+        <div class="medallion">${Art.emblem(g.id)}</div></div>
+    </section>`;
+  }
+
+  const want = new URLSearchParams(location.search).get("genre");
+  document.body.insertAdjacentHTML("beforeend", BINGO_DATA.filter((g) => !want || g.id === want)
+    .map((g) => g.cards.map((c, i) => cardHtml(g, c, i + 1)).join("")).join(""));
+
+  // Shrink only the squares whose text does not fit.
+  document.fonts.ready.then(() => {
+    for (const sq of document.querySelectorAll(".square:not(.free)")) {
+      const [b, s] = sq.children;
+      const tooBig = () => sq.scrollHeight > sq.clientHeight || b.scrollWidth > b.clientWidth || s.scrollWidth > s.clientWidth || sq.scrollWidth > sq.clientWidth;
+      for (let size = 21; tooBig() && size > 12; size -= 0.5) { b.style.fontSize = size + "px"; s.style.fontSize = Math.min(14.5, size) + "px"; }
+      if (tooBig()) sq.dataset.overflow = "1";
+    }
+    document.body.dataset.ready = "1";
+  });
+</script>
+</body>
+</html>

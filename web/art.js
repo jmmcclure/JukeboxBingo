@@ -33,10 +33,10 @@
   };
 
   // Stacked strokes, clipped to the outline, read as parallel neon tubes around any cabinet shape.
-  function tubes(path, id) {
+  function tubes(path, id, inside = "") {
     const s = (w, cls) => `<path class="${cls}" d="${path}" stroke-width="${w}"/>`;
     return `<clipPath id="${id}"><path d="${path}"/></clipPath>
-      <g clip-path="url(#${id})"><path class="cab" d="${path}"/>
+      <g clip-path="url(#${id})"><path class="cab" d="${path}"/>${inside}
         ${s(68, "t-edge")}${s(60, "t-a")}${s(50, "t-a-hot")}${s(44, "t-edge")}${s(34, "t-b")}${s(24, "t-b-hot")}${s(18, "t-edge")}${s(12, "t-chrome")}</g>`;
   }
 
@@ -89,32 +89,32 @@
   const star5 = "M0-10 L2.900-3.100 L10-3.100 L4.300 1.500 L6.200 8.700 L0 4.400 L-6.200 8.700 L-4.300 1.500 L-10-3.100 L-2.900-3.100Z";
 
   const BACKDROPS = {
-    disney: () => svgBg(`
+    disney: () => `
       ${[0, 1, 2].map((k) => `<g class="twinkle tw${k}" fill="#fff">${range(38, (i) => `<circle cx="${(rnd(i, k) * 1920).toFixed(0)}" cy="${(rnd(i, k + 5) * 860).toFixed(0)}" r="${(1 + rnd(i, k + 9) * 2.2).toFixed(1)}"/>`)}</g>`).join("")}
       <g class="twinkle tw1" fill="#ffe9a8">${range(9, (i) => `<path transform="translate(${(rnd(i, 21) * 1880 + 20).toFixed(0)} ${(rnd(i, 22) * 700 + 40).toFixed(0)}) scale(${(0.2 + rnd(i, 23) * 0.25).toFixed(2)})" d="M0-52 Q6-6 52 0 Q6 6 0 52 Q-6 6 -52 0 Q-6-6 0-52Z"/>`)}</g>
       <path fill="#fff3c9" transform="translate(1350 78)" d="M-6-46 A46 46 0 1 0 42 24 A38 38 0 1 1 -6-46Z"/>
       <path class="shoot" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M300 120 l-150 -56"/>
-      <path fill="#33246f" d="M0 900 Q260 760 560 880 T1140 850 T1920 870 V1080 H0Z"/><path fill="#1c1650" d="M0 990 Q380 860 820 980 T1920 940 V1080 H0Z"/>`),
-    country: () => svgBg(`
+      <path fill="#33246f" d="M0 900 Q260 760 560 880 T1140 850 T1920 870 V1080 H0Z"/><path fill="#1c1650" d="M0 990 Q380 860 820 980 T1920 940 V1080 H0Z"/>`,
+    country: () => `
       ${range(12, (i) => `<rect x="${i * 160}" width="157" height="1080" fill="hsl(${22 + rnd(i, 1) * 5} 48% ${11 + rnd(i, 2) * 5}%)"/>
         <path fill="none" stroke="#000" stroke-opacity=".22" stroke-width="3" d="M${i * 160 + 40} 0 q${20 - rnd(i, 3) * 40} 540 0 1080 M${i * 160 + 105} 0 q${30 - rnd(i, 4) * 60} 400 0 1080"/>`)}
       <path fill="none" stroke="#120a05" stroke-width="5" d="M0 10 Q240 110 480 20 T960 20 T1440 20 T1920 20"/>
-      ${range(3, (k) => `<g class="twinkle tw${k}">${range(24, (i) => { if (i % 3 !== k) return ""; const x = 40 + i * 80, y = 20 + Math.sin((x % 480) / 480 * Math.PI) * (Math.floor(x / 480) % 2 ? -4 : 44); return `<circle cx="${x}" cy="${y + 16}" r="30" fill="#ffb347" opacity=".22"/><circle cx="${x}" cy="${y + 16}" r="9" fill="#ffe3a1"/>`; })}</g>`)}`),
-    rock: () => svgBg(`
+      ${range(3, (k) => `<g class="twinkle tw${k}">${range(24, (i) => { if (i % 3 !== k) return ""; const x = 40 + i * 80, y = 20 + Math.sin((x % 480) / 480 * Math.PI) * (Math.floor(x / 480) % 2 ? -4 : 44); return `<circle cx="${x}" cy="${y + 16}" r="30" fill="#ffb347" opacity=".22"/><circle cx="${x}" cy="${y + 16}" r="9" fill="#ffe3a1"/>`; })}</g>`)}`,
+    rock: () => `
       <defs><linearGradient id="beamR" x2="0" y2="1"><stop stop-color="#ff2b2b" stop-opacity=".6"/><stop offset="1" stop-color="#ff2b2b" stop-opacity="0"/></linearGradient>
       <linearGradient id="beamW" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
       ${[200, 580, 960, 1340, 1720].map((x, i) => `<g transform="translate(${x} -30)"><path class="beam bm${i % 3}" fill="url(#beam${i % 2 ? "W" : "R"})" d="M-14 0 H14 L210 1000 H-210Z"/></g>`).join("")}
-      <g fill="#030304">${range(26, (i) => { const x = i * 78 - 10, y = 1012 + rnd(i, 3) * 34; return `<circle cx="${x}" cy="${y.toFixed(0)}" r="30"/><rect x="${x - 46}" y="${(y + 24).toFixed(0)}" width="92" height="90" rx="34"/>${i % 4 === 1 ? `<path stroke="#030304" stroke-width="17" stroke-linecap="round" d="M${x + 38} ${(y + 40).toFixed(0)} L${x + 52} ${(y - 62).toFixed(0)}"/>` : ""}`; })}</g>`),
-    pop: () => svgBg(`
+      <g fill="#030304">${range(26, (i) => { const x = i * 78 - 10, y = 1012 + rnd(i, 3) * 34; return `<circle cx="${x}" cy="${y.toFixed(0)}" r="30"/><rect x="${x - 46}" y="${(y + 24).toFixed(0)}" width="92" height="90" rx="34"/>${i % 4 === 1 ? `<path stroke="#030304" stroke-width="17" stroke-linecap="round" d="M${x + 38} ${(y + 40).toFixed(0)} L${x + 52} ${(y - 62).toFixed(0)}"/>` : ""}`; })}</g>`,
+    pop: () => `
       <g class="drift">${range(44, (i) => `<ellipse cx="${(rnd(i, 1) * 2100 - 90).toFixed(0)}" cy="${(rnd(i, 2) * 800).toFixed(0)}" rx="${(10 + rnd(i, 3) * 20).toFixed(0)}" ry="${(7 + rnd(i, 3) * 13).toFixed(0)}" fill="${["#ff8fd0", "#7ff6f8", "#ffe76b"][i % 3]}" opacity="${(0.12 + rnd(i, 4) * 0.3).toFixed(2)}"/>`)}</g>
       ${range(3, (k) => `<g class="tile-lit tw${k}">${range(3, (r) => range(16, (c) => {
         if ((r * 2 + c) % 3 !== k) return "";
         const y0 = [850, 905, 980][r], y1 = [905, 980, 1080][r], sx = (y) => 0.55 + (y - 850) / 230;
         const px = (i, y) => (960 + (i - 8) * 170 * sx(y)).toFixed(0);
         return `<path fill="${["#ff3ea5", "#2de2e6", "#ffe14d", "#9b5cff"][(c + r * 3) % 4]}" d="M${px(c, y0)} ${y0} H${px(c + 1, y0)} L${px(c + 1, y1)} ${y1} H${px(c, y1)}Z"/>`;
-      }))}</g>`)}`),
+      }))}</g>`)}`,
   };
-  const backdrop = () => Object.keys(BACKDROPS).map((k) => `<div class="bg bg-${k}">${BACKDROPS[k]()}</div>`).join("");
+  const backdrop = () => Object.keys(BACKDROPS).map((k) => `<div class="bg bg-${k}">${svgBg(BACKDROPS[k]())}</div>`).join("");
 
   function celebration(genre) {
     const bits = range(70, (i) => {
@@ -124,5 +124,7 @@
     return `<div class="party" data-theme="${genre}">${bits}<div class="party-balls">${bingoBalls()}</div></div>`;
   }
 
-  window.BingoArt = { cabinet, stage, record, emblem, ball, bingoBalls, icon, backdrop, celebration };
+  const scene = (genre) => BACKDROPS[genre]();
+
+  window.BingoArt = { tubes, scene, cabinet, stage, record, emblem, ball, bingoBalls, icon, backdrop, celebration };
 })();
