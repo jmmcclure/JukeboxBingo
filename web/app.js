@@ -2,8 +2,11 @@
   const DATA = window.BINGO_DATA;
   const Lib = window.BingoLib;
   const Sp = window.Spotify_;
+  const Art = window.BingoArt;
   const store = Sp.store;
   const $app = document.getElementById("app");
+  const $party = document.getElementById("party");
+  document.getElementById("backdrop").innerHTML = Art.backdrop();
 
   const settings = Object.assign(
     { clip: 10, autoReveal: true, testMode: true, deviceId: "", deviceName: "" },
@@ -151,10 +154,14 @@
   function adjustCard(d) {
     const n = S.genre.cards.length;
     S.checkCard = ((S.checkCard - 1 + d + n) % n) + 1;
-    render();
+    render(); celebrate();
+  }
+  function celebrate() {
+    const won = S.screen === "check" && Lib.bingoLines(S.genre.cards[S.checkCard - 1], calledSet()).length;
+    $party.innerHTML = won ? Art.celebration(S.genre.id) : "";
   }
   function stopIfPlaying() { if (S.phase === "playing" || S.phase === "loading") endClip(); }
-  function go(screen, focus) { S.screen = screen; render(focus || null, true); }
+  function go(screen, focus) { S.screen = screen; render(focus || null, true); celebrate(); }
   function back() {
     const up = { caller: "home", check: "caller", menu: "caller", settings: S.genre ? "caller" : "home" }[S.screen];
     if (up === "home") stopIfPlaying();
@@ -163,59 +170,65 @@
 
   // ---------- rendering ----------
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const btn = (act, label, extra = "") => `<button class="btn" data-nav data-act="${act}" ${extra}>${label}</button>`;
+  const btn = (act, label, extra = "", icon = "") => `<button class="btn" data-nav data-act="${act}" ${extra}>${icon ? Art.icon(icon) : ""}<span>${label}</span></button>`;
+  const stepper = (act, dir, label) => `<button class="stepper" data-nav data-act="${act}" data-dir="${dir}" aria-label="${label}">${Art.icon(dir === "-" ? "prev" : "next")}</button>`;
   const modeBadge = () => settings.testMode
-    ? `<span class="badge warn">TEST MODE · no audio</span>`
+    ? `<span class="badge warn">Test mode · no audio</span>`
     : `<span class="badge ok">Spotify · ${esc(settings.deviceName || "auto speaker")}</span>`;
+  const wordmark = () => `<div class="wordmark"><span class="script">Jukebox</span>${Art.bingoBalls()}</div>`;
+  const topBar = (lead, title, right = "") => `<header class="top">${lead}<div class="titles">${title}</div>
+    <div class="top-right">${wordmark()}${right || modeBadge()}</div></header>`;
 
   function viewHome() {
     const tiles = DATA.map((g) => {
       const n = progressOf(g);
-      return `<button class="tile" data-nav data-act="genre" data-id="${g.id}">
-        <span class="tile-name">${esc(g.name)}</span>
-        <span class="tile-meta">${n ? `${n} / ${g.songs.length} called` : `${g.songs.length} songs · 12 cards`}</span>
-      </button>`;
+      const meta = n ? `${n} of ${g.songs.length} called` : `${g.songs.length} songs · ${g.cards.length} cards`;
+      return `<button class="tile" data-nav data-act="genre" data-id="${g.id}" data-theme="${g.id}" aria-label="${esc(g.name)}, ${meta}" ${S.genre === g ? "data-primary" : ""}>${Art.cabinet(g.id, esc(g.name), meta)}</button>`;
     }).join("");
-    return `<header class="top"><div><div class="eyebrow">JUKEBOX BINGO</div><h1>Pick a genre</h1></div>${modeBadge()}</header>
+    return `<header class="marquee">${wordmark()}<h1>Pick your jukebox</h1>${modeBadge()}</header>
       <section class="tiles">${tiles}</section>
-      <footer class="bar">${btn("settings", "⚙ Settings")}<span class="hint">Arrows move · OK selects · Back returns</span></footer>`;
+      <footer class="bar">${btn("settings", "Settings", "", "gear")}<span class="hint">Arrows move · OK selects · Back returns</span></footer>`;
   }
 
   function viewCaller() {
     const g = S.genre, game = S.game, idx = currentIdx();
     const song = idx === null ? null : g.songs[idx];
     const n = game.pos + 1;
-    let stage;
+    let line, hub = Art.emblem(g.id);
     if (!song) {
-      stage = `<div class="big-prompt">Press <b>OK</b> to play the first song</div>`;
+      line = `<div class="prompt">Drop the needle</div><p class="sub">Press <b>OK</b> to play the first song</p>`;
     } else if (S.phase === "loading") {
-      stage = `<div class="big-prompt pulse">Cueing song ${n}…</div>`;
+      line = `<div class="prompt">Cueing song ${n}</div><p class="sub">Daubers ready…</p>`;
     } else if (S.phase === "playing") {
-      stage = `<svg class="ring" viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle id="ring" class="ring-fg" cx="18" cy="18" r="15.9" pathLength="100"/></svg>
-        <div id="count" class="count">${settings.clip}</div>`;
+      hub = `<div id="count" class="count">${settings.clip}</div>`;
+      line = `<div class="prompt">Name that tune!</div><div class="eq" aria-hidden="true">${"<i></i>".repeat(14)}</div>`;
+    } else if (game.revealed) {
+      line = `<div class="reveal"><div class="song-title" id="songTitle">${esc(song.title).replace("fragilistic", "fragilistic&shy;")}</div><div class="song-sub">${esc(song.sub)}</div></div>`;
     } else {
-      stage = game.revealed
-        ? `<div class="reveal"><div class="song-title">${esc(song.title)}</div><div class="song-sub">${esc(song.sub)}</div></div>`
-        : `<div class="big-prompt">Song hidden · press <b>Reveal</b></div>`;
+      line = `<div class="prompt">What was it?</div><p class="sub">Press <b>Reveal</b> to show the title</p>`;
     }
-    const called = game.order.slice(0, game.pos + 1).map((i, k) => ({ i, k })).reverse()
+    const called = game.order.slice(0, n).map((i, k) => ({ i, k })).reverse()
       .map(({ i, k }) => {
         const hide = i === idx && !game.revealed;
-        return `<li class="${i === idx ? "now" : ""}"><span class="num">${k + 1}</span><span class="t">${hide ? "• • •" : esc(g.songs[i].title)}</span><span class="s">${hide ? "" : esc(g.songs[i].sub)}</span></li>`;
+        return `<li class="${i === idx ? "now" : ""}">${Art.ball(k + 1)}<span class="slip"><span class="t ${g.songs[i].title.length > 30 ? "long" : ""}">${hide ? "? ? ?" : esc(g.songs[i].title)}</span><span class="s">${hide ? "Now playing" : esc(g.songs[i].sub)}</span></span></li>`;
       }).join("");
     const playing = S.phase === "playing" || S.phase === "loading";
-    return `<header class="top"><div><div class="eyebrow">JUKEBOX BINGO · ${esc(g.name.toUpperCase())}</div>
-        <h1>${song ? `Song ${n} <span class="of">of ${g.songs.length}</span>` : "Ready"}</h1></div>${modeBadge()}</header>
+    return `${topBar(Art.ball(song ? n : "★", "big"), `<h1 class="neon">${esc(g.name)}</h1><p>${song ? `Song ${n} of ${g.songs.length}` : `${g.songs.length} songs loaded`}</p>`)}
       <section class="caller">
-        <div class="stage ${S.phase}">${stage}</div>
-        <aside class="called"><h2>Called <span>${n}</span></h2><ol>${called || `<li class="empty">Nothing called yet</li>`}</ol></aside>
+        <div class="stage ${S.phase}">${Art.stage(g.id)}
+          <div class="turntable">${Art.record(g.id)}
+            <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="17"/>${S.phase === "playing" ? `<circle id="ring" class="ring-fg" cx="18" cy="18" r="17" pathLength="100"/>` : ""}</svg>
+            <svg class="arm" viewBox="0 0 120 400" aria-hidden="true"><circle cx="80" cy="50" r="38"/><path d="M80 14 V210 L48 300"/><rect x="26" y="290" width="34" height="62" rx="7" transform="rotate(18 43 320)"/></svg>
+            <div class="hub">${hub}</div></div>
+          <div class="line">${line}</div></div>
+        <aside class="called"><h2>Now called <span>${n}</span></h2><ol>${called || `<li class="empty">Songs show up here as they're called</li>`}</ol></aside>
       </section>
       <footer class="bar">
-        ${btn("next", "▶ Next song", "data-primary")}
-        ${playing ? btn("stop", "■ Stop") : btn("replay", "↻ Replay")}
-        ${btn("reveal", game.revealed ? "🙈 Hide" : "👁 Reveal")}
-        ${btn("check", "✓ Check a card")}
-        ${btn("menu", "☰ Menu")}
+        ${btn("next", "Next song", "data-primary", "play")}
+        ${playing ? btn("stop", "Stop", "", "stop") : btn("replay", "Replay", "", "replay")}
+        ${btn("reveal", game.revealed ? "Hide" : "Reveal", "", "eye")}
+        ${btn("check", "Check a card", "", "check")}
+        ${btn("menu", "Menu", "", "menu")}
       </footer>`;
   }
 
@@ -224,38 +237,39 @@
     const lines = Lib.bingoLines(card, called);
     const win = new Set(lines.flat());
     const cells = card.map((si, i) => {
-      if (si === null) return `<div class="cell free ${win.has(i) ? "win" : ""}">FREE</div>`;
+      const cls = `cell ${si === null || called.has(si) ? "hit" : ""} ${win.has(i) ? "win" : ""}`;
+      const daub = `<i class="daub" style="--turn:${(i * 37) % 40 - 20}deg"></i>`;
+      if (si === null) return `<div class="${cls} free">${daub}<b>FREE</b></div>`;
       const s = g.songs[si];
-      return `<div class="cell ${called.has(si) ? "hit" : ""} ${win.has(i) ? "win" : ""}"><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></div>`;
+      return `<div class="${cls}">${daub}<b>${esc(s.title)}</b><small>${esc(s.sub)}</small></div>`;
     }).join("");
     const result = lines.length
       ? `<div class="verdict yes">BINGO! ${lines.map(Lib.describeLine).join(" · ")}</div>`
       : `<div class="verdict no">No bingo yet · ${card.filter((s) => s === null || called.has(s)).length} of 25 marked</div>`;
-    return `<header class="top"><div><div class="eyebrow">CHECK A CARD · ${esc(g.name.toUpperCase())}</div>
-        <h1>Card <button class="stepper" data-nav data-act="card" data-dir="-" aria-label="Previous card">◀</button>
-        <span class="cardno">${String(S.checkCard).padStart(2, "0")}</span>
-        <button class="stepper" data-nav data-act="card" data-dir="+" data-adjust="card" aria-label="Next card">▶</button></h1></div>${result}</header>
-      <section class="grid"><div class="hdr">B</div><div class="hdr">I</div><div class="hdr">N</div><div class="hdr">G</div><div class="hdr">O</div>${cells}</section>
-      <footer class="bar">${btn("back", "← Back to calling")}<span class="hint">◀ ▶ change card number · highlighted = already called</span></footer>`;
+    return `${topBar(`<div class="picker">${stepper("card", "-", "Previous card")}${Art.ball(S.checkCard, "big")}${stepper("card", "+", "Next card")}</div>`,
+        `<h1 class="neon">Card ${S.checkCard}</h1><p>${esc(g.name)}</p>`, result)}
+      <section class="grid">${[..."BINGO"].map((c, i) => `<div class="hdr">${Art.ball(c, "b" + i)}</div>`).join("")}${cells}</section>
+      <footer class="bar">${btn("back", "Back to calling", "", "back")}<span class="hint">◀ ▶ change card · daubed squares have been called</span></footer>`;
   }
 
   function viewMenu() {
-    return `<header class="top"><div><div class="eyebrow">JUKEBOX BINGO · ${esc(S.genre.name.toUpperCase())}</div><h1>Menu</h1></div>${modeBadge()}</header>
-      <section class="menu">
-        ${btn("back", "← Keep calling")}
-        ${btn("newgame", S.menuConfirm ? "Press again to reshuffle and restart" : "⟲ New game (reshuffle)", S.menuConfirm ? "data-danger" : "")}
-        ${btn("home", "♫ Change genre")}
-        ${btn("settings", "⚙ Settings")}
-      </section>`;
+    const g = S.genre, n = S.game.pos + 1;
+    return `${topBar(Art.emblem(g.id, "lead"), `<h1 class="neon">Menu</h1><p>${esc(g.name)}</p>`)}
+      <section class="menu"><div class="keys">
+        ${btn("back", "Keep calling", "", "back")}
+        ${btn("newgame", S.menuConfirm ? "Press again to reshuffle" : "New game", S.menuConfirm ? "data-danger" : "", "replay")}
+        ${btn("home", "Change genre", "", "note")}
+        ${btn("settings", "Settings", "", "gear")}
+      </div>${Art.cabinet(g.id, esc(g.name), `${n} of ${g.songs.length} called`)}</section>`;
   }
 
   function viewSettings() {
     const signedIn = Sp.signedIn();
     const devs = S.devices.map((d) => `<button class="chip ${d.id === settings.deviceId ? "on" : ""}" data-nav data-act="device" data-id="${esc(d.id)}" data-name="${esc(d.name)}">${esc(d.name)}${d.is_active ? " ●" : ""}</button>`).join("");
-    return `<header class="top"><div><div class="eyebrow">JUKEBOX BINGO</div><h1>Settings</h1></div>${modeBadge()}</header>
+    return `${topBar("", `<h1 class="neon">Settings</h1>`)}
       <section class="settings">
         <div class="row"><label>Clip length</label>
-          <div class="ctl"><button class="stepper" data-nav data-act="clip" data-dir="-">◀</button><span class="val">${settings.clip} seconds</span><button class="stepper" data-nav data-act="clip" data-dir="+">▶</button></div></div>
+          <div class="ctl">${stepper("clip", "-", "Shorter clip")}<span class="val">${settings.clip} seconds</span>${stepper("clip", "+", "Longer clip")}</div></div>
         <div class="row"><label>Reveal title when clip ends</label>
           <div class="ctl">${btn("autoReveal", settings.autoReveal ? "On" : "Off")}</div></div>
         <div class="row"><label>Spotify</label>
@@ -264,19 +278,37 @@
             : `<input id="clientId" data-nav placeholder="Spotify Client ID" value="${esc(Sp.clientId())}" spellcheck="false">${btn("connect", "Connect Spotify")}`}</div></div>
         <div class="row"><label>Test mode (no audio)</label>
           <div class="ctl">${btn("testMode", settings.testMode ? "On" : "Off")}</div></div>
-        ${signedIn ? `<div class="row"><label>Speaker</label><div class="ctl wrap">${devs || `<span class="val dim">Press refresh</span>`}${btn("devices", "↻ Refresh speakers")}</div></div>` : ""}
+        ${signedIn ? `<div class="row"><label>Speaker</label><div class="ctl wrap">${devs || `<span class="val dim">Press refresh</span>`}${btn("devices", "Refresh speakers", "", "replay")}</div></div>` : ""}
         <p class="note">Redirect URI for your Spotify app: <code>${esc(Sp.redirectUri())}</code></p>
       </section>
-      <footer class="bar">${btn("back", "← Back")}</footer>`;
+      <footer class="bar">${btn("back", "Back", "", "back")}</footer>`;
   }
 
   const VIEWS = { home: viewHome, caller: viewCaller, check: viewCheck, menu: viewMenu, settings: viewSettings };
 
+  function fitTitle() {
+    const el = document.getElementById("songTitle");
+    if (!el) return;
+    for (let size = 4.6; size > 1.6; size -= 0.2) {
+      el.style.fontSize = size + "rem";
+      if (el.scrollWidth <= el.clientWidth && el.offsetHeight <= el.closest(".line").clientHeight * 0.72) break;
+    }
+  }
+
+  let shown = {};
   function render(focusAct, fresh) {
     const active = document.activeElement;
     const keep = !fresh && active && active.dataset ? { act: active.dataset.act, id: active.dataset.id, dir: active.dataset.dir } : null;
-    $app.className = "screen-" + S.screen;
+    // Entrance animations only run when that part of the screen actually changed.
+    const now = { screen: S.screen, song: S.game && S.game.pos, phase: S.phase + (S.game && S.game.revealed), card: S.checkCard };
+    const changed = Object.keys(now).filter((k) => shown[k] !== now[k]).map((k) => "new-" + k);
+    shown = now;
+    $app.className = ["screen-" + S.screen, ...changed].join(" ");
+    // Keeps looping animations in step when a re-render replaces their elements.
+    $app.style.setProperty("--clock", `-${Math.round(performance.now())}ms`);
+    if (S.screen !== "home" && S.genre) document.body.dataset.theme = S.genre.id;
     $app.innerHTML = VIEWS[S.screen]();
+    fitTitle();
     const list = focusables();
     const match = (e, k) => e.dataset.act === k.act && (k.id == null || e.dataset.id === k.id) && (k.dir == null || e.dataset.dir === k.dir);
     const target = (focusAct && list.find((e) => e.dataset.act === focusAct))
@@ -327,6 +359,10 @@
     }
   });
 
+  $app.addEventListener("focusin", (e) => {
+    if (e.target.dataset.act === "genre") document.body.dataset.theme = e.target.dataset.id;
+  });
+
   $app.addEventListener("click", (e) => {
     const el = e.target.closest("[data-act]");
     if (el && actions[el.dataset.act]) actions[el.dataset.act](el);
@@ -350,6 +386,7 @@
       if (S.screen === "settings") actions.devices();
     }
     render();
+    if (document.fonts) document.fonts.ready.then(fitTitle);
   }
   start();
 })();
