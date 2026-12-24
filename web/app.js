@@ -4,7 +4,6 @@
   const Sp = window.Spotify_;
   const store = Sp.store;
   const $app = document.getElementById("app");
-  const CLIP_CHOICES = [5, 10, 15, 20, 30];
 
   const settings = Object.assign(
     { clip: 10, autoReveal: true, testMode: true, deviceId: "", deviceName: "" },
@@ -58,7 +57,8 @@
     if (idx === null) return;
     const song = S.genre.songs[idx];
     const clipMs = settings.clip * 1000;
-    if (S.game.starts[idx] == null) { S.game.starts[idx] = Lib.clipStart(song.ms, clipMs); saveGame(); }
+    const start = S.game.starts[idx];
+    if (start == null || start + clipMs > song.ms) { S.game.starts[idx] = Lib.clipStart(song.ms, clipMs); saveGame(); }
     const seq = ++playSeq;
     clearTimeout(timer);
     S.phase = "loading"; render();
@@ -145,8 +145,7 @@
   };
 
   function cycleClip(d) {
-    const i = CLIP_CHOICES.indexOf(settings.clip);
-    settings.clip = CLIP_CHOICES[(i + d + CLIP_CHOICES.length) % CLIP_CHOICES.length];
+    settings.clip = Lib.stepClip(settings.clip, d);
     saveSettings(); render();
   }
   function adjustCard(d) {

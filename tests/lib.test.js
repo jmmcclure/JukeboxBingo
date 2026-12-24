@@ -3,7 +3,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { bingoLines, describeLine, clipStart } = require("../web/lib.js");
+const { bingoLines, describeLine, clipStart, stepClip, CLIP_CHOICES } = require("../web/lib.js");
 
 const card = [...Array(25).keys()].map((i) => (i === 12 ? null : i));
 
@@ -25,6 +25,15 @@ test("clip starts mid-song and always fits before the end", () => {
     assert.ok(s >= 70000 && s <= 130000 && s + 10000 <= 198000, `start ${s}`);
   }
   assert.ok(clipStart(15000, 10000, () => 1) + 10000 <= 15000);
+  assert.ok(clipStart(120000, 60000, () => 1) + 60000 <= 120000);
+});
+
+test("clip length steps through choices and stops at the ends", () => {
+  assert.strictEqual(stepClip(10, 1), 12);
+  assert.strictEqual(stepClip(10, -1), 7);
+  assert.strictEqual(stepClip(CLIP_CHOICES[0], -1), CLIP_CHOICES[0]);
+  assert.strictEqual(stepClip(60, 1), 60);
+  assert.strictEqual(stepClip(11, 1), 10, "unknown saved values snap to the nearest choice");
 });
 
 test("generated data matches the printed kit", () => {

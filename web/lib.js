@@ -27,6 +27,18 @@
     return Math.floor(lo + (hi - lo) * rand());
   }
 
+  const CLIP_CHOICES = [3, 5, 7, 10, 12, 15, 20, 25, 30, 45, 60];
+
+  // Next clip length in seconds; stops at the ends and snaps unknown values to the nearest choice.
+  function stepClip(current, dir) {
+    let i = CLIP_CHOICES.indexOf(current);
+    if (i < 0) {
+      i = CLIP_CHOICES.reduce((best, v, k) => (Math.abs(v - current) < Math.abs(CLIP_CHOICES[best] - current) ? k : best), 0);
+      return CLIP_CHOICES[i];
+    }
+    return CLIP_CHOICES[Math.max(0, Math.min(CLIP_CHOICES.length - 1, i + dir))];
+  }
+
   function shuffle(n, rand = Math.random) {
     const a = [...Array(n).keys()];
     for (let i = n - 1; i > 0; i--) {
@@ -36,7 +48,7 @@
     return a;
   }
 
-  const api = { LINES, bingoLines, describeLine, clipStart, shuffle };
+  const api = { LINES, bingoLines, describeLine, clipStart, shuffle, CLIP_CHOICES, stepClip };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.BingoLib = api;
 })(this);

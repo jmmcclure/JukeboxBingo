@@ -16,6 +16,8 @@ node --test              # logic + data tests
 
 Test mode (default) runs the whole flow without audio.
 
+**Clip length:** Settings → *Clip length* ◀ ▶ (3, 5, 7, 10, 12, 15, 20, 25, 30, 45 or 60 seconds; default 10). Each clip starts at a random point 35–65% into the song and always fits before the end.
+
 ## Connect Spotify (one time)
 
 Requires Spotify **Premium** for the playing account.
