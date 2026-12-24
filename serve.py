@@ -1,4 +1,4 @@
-"""Local dev server: serves web/ at http://127.0.0.1:8888 and routes /callback to the app."""
+"""Local dev server: serves web/ at http://127.0.0.1:8888 (Spotify redirects back to /)."""
 import http.server
 import os
 
@@ -9,12 +9,6 @@ PORT = 8888
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
-
-    def do_GET(self):
-        path, _, query = self.path.partition("?")
-        if path.rstrip("/") == "/callback":
-            self.path = "/index.html" + ("?" + query if query else "")
-        super().do_GET()
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")

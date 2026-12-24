@@ -7,7 +7,9 @@
     get: (k) => localStorage.getItem("jb." + k),
     set: (k, v) => (v == null ? localStorage.removeItem("jb." + k) : localStorage.setItem("jb." + k, v)),
   };
-  const redirectUri = () => location.origin + "/callback";
+  // The app's own URL (works at http://127.0.0.1:8888/ and under a GitHub Pages subpath).
+  const appBase = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+  const redirectUri = appBase;
   const clientId = () => store.get("clientId") || (root.JB_CONFIG && root.JB_CONFIG.clientId) || "";
   const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
@@ -40,7 +42,7 @@
   async function handleCallback() {
     const q = new URLSearchParams(location.search);
     if (!q.has("code") && !q.has("error")) return false;
-    history.replaceState(null, "", "/");
+    history.replaceState(null, "", appBase());
     if (q.get("error")) throw new Error(`Spotify sign-in was cancelled (${q.get("error")}).`);
     await tokenRequest({
       grant_type: "authorization_code", code: q.get("code"), redirect_uri: redirectUri(),

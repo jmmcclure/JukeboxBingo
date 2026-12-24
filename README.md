@@ -4,7 +4,10 @@ A TV-friendly caller app for printed Jukebox Bingo cards. It plays a short clip 
 
 The cards and caller sheets are printed from the kit folder (`OneDrive\Documents\Jukebox Bingo`); this app only replaces the caller's job.
 
-## Run it (PC)
+## Run it
+
+- **Hosted:** https://jmmcclure.github.io/JukeboxBingo/ (GitHub Pages, deployed from `web/` on every push to `main` after `node --test` passes).
+- **Local (PC testing):**
 
 ```powershell
 python serve.py          # http://127.0.0.1:8888  (use 127.0.0.1, not localhost)
@@ -18,8 +21,8 @@ Test mode (default) runs the whole flow without audio.
 Requires Spotify **Premium** for the playing account.
 
 1. developer.spotify.com → Dashboard → Create app.
-2. Redirect URI: `http://127.0.0.1:8888/callback`. API: **Web API** (+ Web Playback SDK).
-3. In the app: Settings → paste the **Client ID** → Connect Spotify. (No client secret is used.)
+2. Redirect URIs (add both, exactly): `https://jmmcclure.github.io/JukeboxBingo/` and `http://127.0.0.1:8888/`. API: **Web API** (+ Web Playback SDK).
+3. In the app: Settings → paste the **Client ID** → Connect Spotify. (No client secret is used.) Settings shows the exact redirect URI for the URL you're on.
 4. Settings → Refresh speakers → pick one: *Jukebox Bingo (this screen)*, your Spotify desktop app, or **SHIELD** (open Spotify on the Shield first).
 5. Turn Test mode off.
 
