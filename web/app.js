@@ -381,7 +381,7 @@
       if (await Sp.handleCallback()) { settings.testMode = false; saveSettings(); toast("Spotify connected."); S.screen = "settings"; }
     } catch (e) { toast(e.message, 6000); }
     if (Sp.signedIn()) {
-      Sp.me().then((m) => { S.account = `${m.display_name || m.id}${m.product === "premium" ? " · Premium" : " · not Premium (playback needs Premium)"}`; if (S.screen === "settings") render(); }).catch(() => {});
+      Sp.me().then((m) => { S.account = m.display_name || m.id; if (S.screen === "settings") render(); }).catch(() => {});
       Sp.startLocalPlayer((id) => { S.localDevice = id; });
       if (S.screen === "settings") actions.devices();
     }
