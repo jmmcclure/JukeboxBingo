@@ -1,0 +1,44 @@
+# Jukebox Bingo — Caller
+
+A TV-friendly caller app for printed Jukebox Bingo cards. It plays a short clip from the **middle** of each song through Spotify, hides the title until the clip ends, tracks called songs, and checks any printed card for a bingo.
+
+The cards and caller sheets are printed from the kit folder (`OneDrive\Documents\Jukebox Bingo`); this app only replaces the caller's job.
+
+## Run it (PC)
+
+```powershell
+python serve.py          # http://127.0.0.1:8888  (use 127.0.0.1, not localhost)
+node --test              # logic + data tests
+```
+
+Test mode (default) runs the whole flow without audio.
+
+## Connect Spotify (one time)
+
+Requires Spotify **Premium** for the playing account.
+
+1. developer.spotify.com → Dashboard → Create app.
+2. Redirect URI: `http://127.0.0.1:8888/callback`. API: **Web API** (+ Web Playback SDK).
+3. In the app: Settings → paste the **Client ID** → Connect Spotify. (No client secret is used.)
+4. Settings → Refresh speakers → pick one: *Jukebox Bingo (this screen)*, your Spotify desktop app, or **SHIELD** (open Spotify on the Shield first).
+5. Turn Test mode off.
+
+## Remote / keyboard
+
+| Key | Action |
+| --- | --- |
+| Arrows | Move focus (on *Check a card*, ◀ ▶ change the card number) |
+| OK / Enter | Activate the focused button (*Next song* is focused by default) |
+| Back / Esc | Go back |
+| Space, Play/Pause | Next song |
+| R / V / C / M | Replay / Reveal / Check card / Menu |
+
+## Updating songs or cards
+
+Edit the kit CSVs/PDFs and the Spotify playlists, then regenerate the data:
+
+```powershell
+pip install pymupdf
+python tools\build_data.py "C:\Users\jason\OneDrive\Documents\Jukebox Bingo"
+node --test
+```
