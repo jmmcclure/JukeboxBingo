@@ -40,9 +40,9 @@ test("the Shield plays through its own Spotify app and never guesses another roo
   const echo = { id: "e", name: "Kitchen Echo", type: "Speaker", is_active: true };
   const web = { id: "w", name: "SHIELD", type: "Computer" };
   const shield = { id: "s", name: "SHIELD", type: "TV" };
-  assert.strictEqual(pickSpeaker([echo, web, shield], { savedId: "gone", tvName: "SHIELD" }), shield);
+  assert.strictEqual(pickSpeaker([echo, web, shield], { savedId: "e", tvName: "SHIELD" }), shield, "even if another speaker was saved");
   assert.strictEqual(pickSpeaker([echo], { savedId: "", tvName: "SHIELD" }), null);
-  assert.strictEqual(pickSpeaker([echo, shield], { savedId: "e", tvName: "SHIELD" }), echo, "a speaker the host chose wins");
+  assert.strictEqual(pickSpeaker([echo, shield], { savedId: "e" }), echo, "in a browser the chosen speaker wins");
   assert.strictEqual(pickSpeaker([{ ...echo, is_active: false }], { savedId: "" }), null);
 });
 

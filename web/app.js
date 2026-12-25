@@ -296,7 +296,9 @@
             : `<input id="clientId" data-nav placeholder="Spotify Client ID" value="${esc(Sp.clientId())}" spellcheck="false">${btn("connect", "Connect Spotify")}`}</div></div>
         <div class="row"><label>Test mode (no audio)</label>
           <div class="ctl">${btn("testMode", settings.testMode ? "On" : "Off")}</div></div>
-        ${signedIn ? `<div class="row"><label>Speaker</label><div class="ctl wrap">${devs || `<span class="val dim">Press refresh</span>`}${btn("devices", "Refresh speakers", "", "replay")}${TV ? btn("openSpotify", "Open Spotify", "", "note") : ""}</div></div>` : ""}
+        ${signedIn ? `<div class="row"><label>Speaker</label><div class="ctl wrap">${TV
+          ? `<span class="val">This Shield</span>${btn("openSpotify", "Open Spotify", "", "note")}`
+          : `${devs || `<span class="val dim">Press refresh</span>`}${btn("devices", "Refresh speakers", "", "replay")}`}</div></div>` : ""}
         <p class="note">Redirect URI for your Spotify app: <code>${esc(Sp.redirectUri())}</code></p>
       </section>
       <footer class="bar">${btn("back", "Back", "", "back")}</footer>`;

@@ -48,13 +48,11 @@
     return a;
   }
 
-  // Chooses the speaker: the saved one, then this device. On the Shield (tvName set) that is its own
-  // Spotify app. Never guesses from the rest of the list, which could start music in another room.
+  // Chooses the speaker. The Shield app (tvName set) only ever uses the Shield's own Spotify app.
+  // Never guesses from the rest of the list, which could start music in another room.
   function pickSpeaker(list, { savedId, localId, tvName }) {
-    const saved = list.find((d) => d.id === savedId);
-    if (saved) return saved;
     if (tvName) return list.find((d) => d.type === "TV" && d.name === tvName) || null;
-    return list.find((d) => d.id === localId) || list.find((d) => /shield/i.test(d.name)) || list.find((d) => d.is_active) || null;
+    return list.find((d) => d.id === savedId) || list.find((d) => d.id === localId) || list.find((d) => /shield/i.test(d.name)) || list.find((d) => d.is_active) || null;
   }
 
   const api = { pickSpeaker, LINES, bingoLines, describeLine, clipStart, shuffle, CLIP_CHOICES, stepClip };

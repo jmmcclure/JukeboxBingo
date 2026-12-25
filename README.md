@@ -43,7 +43,7 @@ Requires Spotify **Premium** for the playing account.
 1. developer.spotify.com → Dashboard → Create app.
 2. Redirect URIs (add both, exactly): `https://jmmcclure.github.io/JukeboxBingo/` and `http://127.0.0.1:8888/`. API: **Web API** (+ Web Playback SDK).
 3. In the app: Settings → paste the **Client ID** → Connect Spotify. (No client secret is used.) Settings shows the exact redirect URI for the URL you're on.
-4. The Shield app uses the Shield automatically. In a browser, *Jukebox Bingo (this screen)* is the default; Settings → Refresh speakers lists the others.
+4. The Shield app always plays on the Shield and has no speaker choice. In a browser, *Jukebox Bingo (this screen)* is the default; Settings → Refresh speakers lists the others.
 5. Turn Test mode off.
 
 ## Remote / keyboard
