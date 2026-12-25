@@ -166,7 +166,11 @@
     const up = { caller: "home", check: "caller", menu: "caller", settings: S.genre ? "caller" : "home" }[S.screen];
     if (up === "home") stopIfPlaying();
     if (up) go(up);
+    return !!up;
   }
+  // Called by the Android TV app: Back returns false on the home screen, where it should leave the app.
+  window.jukeboxBack = back;
+  window.jukeboxStop = stopIfPlaying;
 
   // ---------- rendering ----------
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
