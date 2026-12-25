@@ -1,16 +1,22 @@
 """Refresh the songs in web/data.js from the kit CSVs and the live Spotify playlists.
 
 The card grids already in data.js are kept: they are what tools/make_cards.py prints.
+Cards are only dealt for a genre that is not in data.js yet.
 
 Usage: python tools/build_data.py "<path to Jukebox Bingo kit folder>"
 """
-import csv, json, os, re, sys, time, unicodedata, urllib.request
+import csv, json, os, random, re, sys, time, unicodedata, urllib.request
 
 GENRES = [
     ("disney", "Disney", "Disney Songs", "0FCucQdRUvYwNr49vrd07Y"),
     ("country", "Country", "Country", "5ePLayzhxUbcu8rqqjTf8r"),
     ("rock", "Rock", "Rock", "3j9ZcRDKFRhczaXwMemvPm"),
     ("pop", "Pop", "Pop", "3f1ILUFKs74Y6A4EzVRPy0"),
+    ("motown", "Motown", "Motown", "62PVEgq2FZ5idVMug47kmt"),
+    ("hiphop", "90s Hip Hop", "'90s Hip Hop", "6qi9xgmJsYwD66hlm58gqU"),
+    ("dadrock", "Dad Rock", "Dad Rock", "5PFOLv1ijyKEVrRxq8Rnb0"),
+    ("metal", "Metal", "Metal", "2OP2A2AudpHGq4bEvjmCFc"),
+    ("hits2000", "2000s Hits", "2000s Hits", "20y4pj32csVr8XcdUFbtwz"),
 ]
 DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "data.js")
 
@@ -47,6 +53,20 @@ def card_grids(cards, titles):
     return [[None if t is None else index[t] for t in card] for card in cards]
 
 
+def deal_cards(gid, titles, count=12):
+    """New cards that use every song about equally; the same genre id always deals the same cards."""
+    rng, uses, cards = random.Random(gid), dict.fromkeys(titles, 0), []
+    while len(cards) < count:
+        pick = sorted(titles, key=lambda t: (uses[t], rng.random()))[:24]
+        if any(set(pick) == set(c) - {None} for c in cards):
+            continue
+        rng.shuffle(pick)
+        for t in pick:
+            uses[t] += 1
+        cards.append(pick[:12] + [None] + pick[12:])
+    return cards
+
+
 def main(kit):
     out, saved = [], saved_cards()
     for gid, file, label, pid in GENRES:
@@ -68,7 +88,8 @@ def main(kit):
                 "ms": hit["duration"],
                 "explicit": hit["isExplicit"],
             })
-        cards = card_grids(saved[gid], [s["title"] for s in songs])
+        titles = [s["title"] for s in songs]
+        cards = card_grids(saved.get(gid) or deal_cards(gid, titles), titles)
         out.append({"id": gid, "name": label, "playlist": pid, "songs": songs, "cards": cards})
         print(f"{label}: {len(songs)} songs, {len(cards)} cards, explicit={sum(s['explicit'] for s in songs)}")
     with open(DEST, "w", encoding="utf-8") as f:

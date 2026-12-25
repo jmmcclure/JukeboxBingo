@@ -1,6 +1,6 @@
 """Print the player cards (one full-page jukebox per card) from web/data.js.
 
-Usage: python tools/make_cards.py "<path to Jukebox Bingo kit folder>"
+Usage: python tools/make_cards.py "<path to Jukebox Bingo kit folder>" [genre id...]
 Requires: playwright (chromium) and pymupdf
 """
 import json, os, re, sys
@@ -10,7 +10,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = "file:///" + os.path.join(ROOT, "tools", "print", "cards.html").replace("\\", "/")
-FILES = {"disney": "Disney", "country": "Country", "rock": "Rock", "pop": "Pop"}
+FILES = {"disney": "Disney", "country": "Country", "rock": "Rock", "pop": "Pop",
+         "motown": "Motown", "hiphop": "90s Hip Hop", "dadrock": "Dad Rock", "metal": "Metal", "hits2000": "2000s Hits"}
 
 
 def load_data():
@@ -37,10 +38,12 @@ def verify(path, genre):
             assert all(w in got for w in want), f"{path} page {page.number + 1} square {i}: {want} not in {got!r}"
 
 
-def main(kit):
+def main(kit, *only):
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for genre in load_data():
+            if only and genre["id"] not in only:
+                continue
             page = browser.new_page(viewport={"width": 816, "height": 1056})
             page.goto(f"{PAGE}?genre={genre['id']}")
             page.wait_for_selector("body[data-ready]")
@@ -54,4 +57,4 @@ def main(kit):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\jason\OneDrive\Documents\Jukebox Bingo")
+    main(*sys.argv[1:] if len(sys.argv) > 1 else [r"C:\Users\jason\OneDrive\Documents\Jukebox Bingo"])

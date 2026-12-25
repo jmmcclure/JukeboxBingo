@@ -16,9 +16,23 @@ node --test              # logic + data tests
 
 Test mode (default) runs the whole flow without audio.
 
-**Themes:** the whole app restyles to match the genre: storybook night (Disney), honky-tonk (Country), arena stage (Rock) and disco (Pop). Each has its own jukebox cabinet, lettering, backdrop and bingo dauber. All artwork is original SVG in `web/art.js`; fonts are self-hosted with licenses in `web/fonts/LICENSES.txt`. Animations turn off when the device asks for reduced motion.
+**Themes:** the whole app restyles to match the genre: storybook night (Disney), honky-tonk (Country), arena stage (Rock), disco (Pop), and one each for Motown, '90s Hip Hop, Dad Rock, Metal and 2000s Hits. Each has its own jukebox cabinet, lettering, backdrop and bingo dauber. All artwork is original SVG in `web/art.js`; fonts are self-hosted with licenses in `web/fonts/LICENSES.txt`. Animations turn off when the device asks for reduced motion.
 
 **Clip length:** Settings → *Clip length* ◀ ▶ (3, 5, 7, 10, 12, 15, 20, 25, 30, 45 or 60 seconds; default 10). Each clip starts at a random point 35–65% into the song and always fits before the end.
+
+## Shield app
+
+`android/` is a small Android TV app that shows the hosted game full screen and works with the regular remote, so web updates need no reinstall. It needs the Android SDK and a JDK, but not Gradle.
+
+```powershell
+.\android\build.ps1 -Install <shield-ip>:5555 -Adb <path to adb.exe>
+```
+
+The app has its own sign-in and settings, separate from any browser on the Shield. To sign it in from the PC, wake the Shield, open Jukebox Bingo on it, and run:
+
+```powershell
+python tools\pair_tv.py <client id> <shield-ip>:5555 <path to adb.exe>   # needs: pip install websocket-client
+```
 
 ## Connect Spotify (one time)
 
@@ -53,6 +67,8 @@ python tools\make_cards.py "C:\Users\jason\OneDrive\Documents\Jukebox Bingo"
 The layout is `tools/print/cards.html`.
 
 ## Updating songs
+
+To create playlists from new kit CSVs, see `python tools\make_playlists.py` (sign in, match, review, create). Then add the playlist ids to `GENRES` in `tools/build_data.py`.
 
 Edit the kit CSVs and the Spotify playlists, then refresh the data. Card grids are kept, so printed cards stay valid; the script stops if a card uses a song that is no longer in the CSV.
 

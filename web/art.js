@@ -30,6 +30,36 @@
       wide: "M4 730 V270 Q4 4 330 4 H910 Q1236 4 1236 270 V730 Q1236 746 1220 746 H20 Q4 746 4 730Z",
       emblem: `<g transform="rotate(38)"><path d="M-23-22 A23 23 0 1 1 23-22 V-17 H-23Z M-21-11 H21 L11 46 Q10 52 4 52 H-4 Q-10 52 -11 46Z"/></g><path d="M-34-46 l3.500 9 9 3.500 -9 3.500 -3.500 9 -3.500-9 -9-3.500 9-3.500Z M34 16 l4 11 11 4 -11 4 -4 11 -4-11 -11-4 11-4Z"/>`,
     },
+    motown: {
+      nameSize: 70,
+      narrow: "M4 580 V170 Q4 112 64 110 Q76 42 142 46 Q160 4 200 4 Q240 4 258 46 Q324 42 336 110 Q396 112 396 170 V580 Q396 596 380 596 H20 Q4 596 4 580Z",
+      wide: "M4 730 V190 Q4 122 84 120 Q104 50 330 58 Q450 4 620 4 Q790 4 910 58 Q1136 50 1156 120 Q1236 122 1236 190 V730 Q1236 746 1220 746 H20 Q4 746 4 730Z",
+      emblem: `<path fill-rule="evenodd" d="M0 52 C-20 34 -54 12 -54 -18 C-54 -36 -41 -48 -26 -48 C-14 -48 -5 -42 0 -32 C5 -42 14 -48 26 -48 C41 -48 54 -36 54 -18 C54 12 20 34 0 52Z M-10 -22 V6 A10 8.500 0 1 0 -4 13 V-11 L16 -15 V1 A10 8.500 0 1 0 22 8 V-29Z"/>`,
+    },
+    hiphop: {
+      nameSize: 47,
+      narrow: "M4 580 V116 L30 90 H86 V40 Q86 4 122 4 H278 Q314 4 314 40 V90 H370 L396 116 V580 Q396 596 380 596 H20 Q4 596 4 580Z",
+      wide: "M4 730 V120 L34 90 H300 V38 Q300 4 334 4 H906 Q940 4 940 38 V90 H1206 L1236 120 V730 Q1236 746 1220 746 H20 Q4 746 4 730Z",
+      emblem: `<path fill-rule="evenodd" d="M-32-26 V-40 Q-32-48 -24-48 H24 Q32-48 32-40 V-26 H48 Q56-26 56-18 V32 Q56 40 48 40 H-48 Q-56 40 -56 32 V-18 Q-56-26 -48-26Z M-23-26 H23 V-39 H-23Z M-31-9 A17 17 0 1 0 -30.900-9Z M31-9 A17 17 0 1 0 31.100-9Z M-9-15 H9 V-7 H-9Z M-9 0 H9 V6 H-9Z M-9 13 H9 V19 H-9Z"/><circle cx="-31" cy="8" r="8"/><circle cx="31" cy="8" r="8"/>`,
+    },
+    dadrock: {
+      nameSize: 48,
+      narrow: "M4 580 V124 Q4 100 28 90 L176 14 Q200 2 224 14 L372 90 Q396 100 396 124 V580 Q396 596 380 596 H20 Q4 596 4 580Z",
+      wide: "M4 730 V150 Q4 126 30 118 L580 12 Q620 4 660 12 L1210 118 Q1236 126 1236 150 V730 Q1236 746 1220 746 H20 Q4 746 4 730Z",
+      emblem: `<path d="M-58-28 Q-30-36 -8-28 Q0-31 8-28 Q30-36 58-28 L56-18 Q55 8 32 8 Q12 8 7-16 Q0-21 -7-16 Q-12 8 -32 8 Q-55 8 -56-18Z"/><path d="M0 20 Q10 12 24 18 Q36 24 50 16 Q46 42 22 40 Q8 39 0 30 Q-8 39 -22 40 Q-46 42 -50 16 Q-36 24 -24 18 Q-10 12 0 20Z"/>`,
+    },
+    metal: {
+      nameSize: 88,
+      narrow: "M4 580 V56 L46 128 L92 38 L134 94 L200 4 L266 94 L308 38 L354 128 L396 56 V580 Q396 596 380 596 H20 Q4 596 4 580Z",
+      wide: "M4 730 V44 L74 128 L220 44 L340 96 L620 4 L900 96 L1020 44 L1166 128 L1236 44 V730 Q1236 746 1220 746 H20 Q4 746 4 730Z",
+      emblem: `<path fill-rule="evenodd" d="M0-54 C-34-54 -50-32 -50-8 C-50 8 -44 16 -34 22 L-30 38 H-20 V50 H-8 V40 H-4 V50 H4 V40 H8 V50 H20 V38 H30 L34 22 C44 16 50 8 50-8 C50-32 34-54 0-54Z M-38-12 L-12-2 Q-12 14 -24 14 Q-38 12 -38-12Z M38-12 L12-2 Q12 14 24 14 Q38 12 38-12Z M0 10 L7 25 H-7Z"/>`,
+    },
+    hits2000: {
+      nameSize: 42,
+      narrow: "M4 580 V112 Q4 46 70 46 H108 Q126 4 170 4 H230 Q274 4 292 46 H330 Q396 46 396 112 V580 Q396 596 380 596 H20 Q4 596 4 580Z",
+      wide: "M4 730 V140 Q4 50 94 50 H400 Q428 4 490 4 H750 Q812 4 840 50 H1146 Q1236 50 1236 140 V730 Q1236 746 1220 746 H20 Q4 746 4 730Z",
+      emblem: `<path fill-rule="evenodd" d="M-16-56 H16 Q24-56 24-48 V-6 H-24 V-48 Q-24-56 -16-56Z M-16-47 V-15 H16 V-47Z M-24 0 H24 V46 Q24 54 16 54 H-16 Q-24 54 -24 46Z M-17 8 h9 v7 h-9z M-4.500 8 h9 v7 h-9z M8 8 h9 v7 h-9z M-17 21 h9 v7 h-9z M-4.500 21 h9 v7 h-9z M8 21 h9 v7 h-9z M-17 34 h9 v7 h-9z M-4.500 34 h9 v7 h-9z M8 34 h9 v7 h-9z"/><path d="M30-56 h5 v22 h-5z"/>`,
+    },
   };
 
   // Stacked strokes, clipped to the outline, read as parallel neon tubes around any cabinet shape.
@@ -113,6 +143,42 @@
         const px = (i, y) => (960 + (i - 8) * 170 * sx(y)).toFixed(0);
         return `<path fill="${["#ff3ea5", "#2de2e6", "#ffe14d", "#9b5cff"][(c + r * 3) % 4]}" d="M${px(c, y0)} ${y0} H${px(c + 1, y0)} L${px(c + 1, y1)} ${y1} H${px(c, y1)}Z"/>`;
       }))}</g>`)}`,
+    motown: () => `
+      ${range(24, (i) => `<rect x="${i * 80}" width="81" height="1080" fill="hsl(${342 + rnd(i, 1) * 6} 80% ${i % 2 ? 12 + rnd(i, 2) * 3 : 20 + rnd(i, 3) * 4}%)"/>`)}
+      <g fill="#ffc24a" opacity=".13">${range(12, (i) => `<path transform="rotate(${i * 15 - 82.5} 960 1120)" d="M960 1120 L900 -200 H1020Z"/>`)}</g>
+      <path fill="#5a0a28" d="M0 0 H1920 V30 ${range(12, (i) => `Q${1840 - i * 160} 92 ${1760 - i * 160} 30 `)}Z"/>
+      <path fill="none" stroke="#ffc24a" stroke-width="7" d="M1920 30 ${range(12, (i) => `Q${1840 - i * 160} 92 ${1760 - i * 160} 30 `)}"/>
+      ${[0, 1, 2].map((k) => `<g class="twinkle tw${k}">${range(25, (i) => (i % 3 === k ? `<circle cx="${i * 80}" cy="12" r="18" fill="#ffd98a" opacity=".25"/><circle cx="${i * 80}" cy="12" r="7" fill="#fff2c9"/>` : ""))}</g>`).join("")}
+      <path fill="#2a0410" d="M0 990 H1920 V1080 H0Z"/><path fill="#ffc24a" d="M0 984 H1920 V992 H0Z"/>`,
+    hiphop: () => {
+      const block = (salt, w, base, rise, fill) => range(Math.ceil(1920 / w) + 1, (i) => `<rect x="${i * w - 20}" y="${(base - rnd(i, salt) * rise).toFixed(0)}" width="${w + 2}" height="1080" fill="${fill}"/>`);
+      const lit = (k) => range(16, (i) => {
+        const top = 800 - rnd(i, 2) * 330;
+        return range(8, (r) => range(3, (c) => { const y = top + 26 + r * 42, pick = Math.floor(rnd(i * 31 + r * 7 + c, 6) * 7); return pick === k && y < 1040 ? `<rect x="${i * 125 + c * 34}" y="${y.toFixed(0)}" width="20" height="24" fill="#ffd97a"/>` : ""; }));
+      });
+      return `<circle cx="1560" cy="190" r="74" fill="#ffe9b0"/>${block(1, 90, 640, 260, "#2a2558")}${block(2, 125, 800, 330, "#171a3e")}
+        ${[0, 1, 2].map((k) => `<g class="twinkle tw${k}">${lit(k)}</g>`).join("")}
+        <path fill="#0a0d22" d="M0 1000 H1920 V1080 H0Z"/><path fill="none" stroke="#0a0d22" stroke-width="7" d="${range(33, (i) => `M${i * 60} 1000 V930 `)}M0 933 H1920 M0 962 H1920"/>`;
+    },
+    dadrock: () => `
+      <defs><clipPath id="dadSun"><path d="M0 0 H1920 V500 H0Z M0 514 H1920 V560 H0Z M0 580 H1920 V622 H0Z M0 648 H1920 V684 H0Z"/></clipPath></defs>
+      <circle cx="960" cy="560" r="300" fill="#ffe08a" clip-path="url(#dadSun)"/>
+      <path fill="#7b3f55" d="M0 720 L200 560 L330 650 L520 500 L760 690 L980 620 L1190 690 L1420 520 L1600 640 L1760 560 L1920 680 V1080 H0Z"/>
+      <path fill="#3d2c49" d="M0 780 L260 690 L560 770 L960 740 L1380 775 L1680 680 L1920 760 V1080 H0Z"/>
+      <path fill="#1d2233" d="M930 752 H990 L1560 1080 H360Z"/>
+      <g class="tile-lit" fill="#ffd36b"><path d="M957 762 H963 L965 790 H955Z M954 812 H966 L969 858 H951Z M949 892 H971 L976 960 H944Z M941 1002 H979 L985 1080 H935Z"/></g>
+      <path fill="none" stroke="#f6e2ad" stroke-width="5" d="M926 752 L342 1080 M994 752 L1578 1080"/>`,
+    metal: () => `
+      <defs><linearGradient id="beamG" x2="0" y2="1"><stop stop-color="#6dff3b" stop-opacity=".42"/><stop offset="1" stop-color="#6dff3b" stop-opacity="0"/></linearGradient></defs>
+      <path fill="none" stroke="#1c2a20" stroke-width="5" d="${range(34, (i) => `M${i * 120 - 1080} 0 l1080 1080 M${i * 120 - 1080} 1080 l1080 -1080 `)}"/>
+      ${[320, 960, 1600].map((x, i) => `<g transform="translate(${x} -30)"><path class="beam bm${i}" fill="url(#beamG)" d="M-14 0 H14 L250 1050 H-250Z"/></g>`).join("")}
+      <path class="twinkle tw1" fill="#d9ffcb" d="M230 0 L150 210 H205 L120 430 L290 170 H232 L300 0Z M1700 0 L1640 170 H1690 L1600 390 L1780 140 H1722 L1770 0Z"/>
+      <g class="drift" fill="#8dff63">${range(46, (i) => `<circle cx="${(rnd(i, 1) * 2100 - 90).toFixed(0)}" cy="${(300 + rnd(i, 2) * 760).toFixed(0)}" r="${(2 + rnd(i, 3) * 4).toFixed(1)}" opacity="${(0.3 + rnd(i, 4) * 0.6).toFixed(2)}"/>`)}</g>
+      <path fill="#030504" d="M0 1080 V960 ${range(24, (i) => `L${i * 80 + 40} ${(860 + rnd(i, 7) * 90).toFixed(0)} L${i * 80 + 80} ${(960 + rnd(i, 8) * 50).toFixed(0)} `)}V1080Z"/>`,
+    hits2000: () => `
+      <g fill="none" stroke="#fff" opacity=".2">${range(5, (i) => `<circle cx="1590" cy="250" r="${70 + i * 62}" stroke-width="${22 - i * 3}"/>`)}${range(4, (i) => `<circle cx="210" cy="760" r="${60 + i * 58}" stroke-width="${18 - i * 3}"/>`)}</g>
+      <g class="drift">${range(26, (i) => { const x = (rnd(i, 1) * 2060 - 70).toFixed(0), y = (rnd(i, 2) * 860).toFixed(0), r = 14 + rnd(i, 3) * 46; return `<circle cx="${x}" cy="${y}" r="${r.toFixed(0)}" fill="${i % 4 ? "#c9f4ff" : "#ff9c2b"}" opacity=".3"/><circle cx="${(x - r * 0.32).toFixed(0)}" cy="${(y - r * 0.36).toFixed(0)}" r="${(r * 0.24).toFixed(0)}" fill="#fff" opacity=".75"/>`; })}</g>
+      ${[0, 1, 2].map((k) => `<g class="tile-lit tw${k}">${range(32, (i) => (i % 3 === k ? range(Math.ceil(2 + rnd(i, 5) * 6), (r) => `<rect x="${i * 60 + 6}" y="${1050 - r * 26}" width="48" height="19" rx="5" fill="${r > 5 ? "#ff9c2b" : "#eafcff"}"/>`) : ""))}</g>`).join("")}`,
   };
   const backdrop = () => Object.keys(BACKDROPS).map((k) => `<div class="bg bg-${k}">${svgBg(BACKDROPS[k]())}</div>`).join("");
 

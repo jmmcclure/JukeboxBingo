@@ -39,7 +39,8 @@ def request(method, url, token=None, form=None, body=None):
     raise SystemExit("Spotify is rate limiting; try again later.")
 
 
-def login(client_id):
+def sign_in(client_id, scope):
+    """Authorization Code + PKCE in the default browser; returns Spotify's token response."""
     verifier, state = secrets.token_urlsafe(64), secrets.token_urlsafe(16)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     got = {}
@@ -52,26 +53,32 @@ def login(client_id):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
-            self.wfile.write(b"<h1>Jukebox Bingo is connected. You can close this tab.</h1>" if got.get("code") else b"<h1>Not connected.</h1>")
+            self.wfile.write(b"<h1>Jukebox Bingo is connected. You can close this tab.</h1>" if got.get("code") else b"<h1>That page had expired. Please use the newest Spotify tab.</h1>")
 
         def log_message(self, *args):
             pass
 
+    # Windows lets two servers share a port when reuse is on, and an old one would swallow the sign-in.
+    http.server.HTTPServer.allow_reuse_address = False
     server = http.server.HTTPServer(("127.0.0.1", 8888), Handler)
     server.timeout = 5
     webbrowser.open("https://accounts.spotify.com/authorize?" + urllib.parse.urlencode({
         "client_id": client_id, "response_type": "code", "redirect_uri": REDIRECT, "state": state,
-        "scope": "playlist-modify-public", "code_challenge_method": "S256", "code_challenge": challenge}))
+        "scope": scope, "code_challenge_method": "S256", "code_challenge": challenge}))
     print("Waiting for you to choose Agree in the browser...", flush=True)
-    end = time.time() + 1800
+    end = time.time() + 6 * 3600
     while not got and time.time() < end:
         server.handle_request()
     server.server_close()
     if "code" not in got:
         raise SystemExit(f"Not signed in: {got.get('error', 'timed out')}")
-    t = request("POST", "https://accounts.spotify.com/api/token", form={
+    return request("POST", "https://accounts.spotify.com/api/token", form={
         "grant_type": "authorization_code", "code": got["code"], "redirect_uri": REDIRECT,
         "client_id": client_id, "code_verifier": verifier})
+
+
+def login(client_id, extra_scopes=""):
+    t = sign_in(client_id, f"playlist-modify-public {extra_scopes}".strip())
     os.makedirs(WORK, exist_ok=True)
     with open(TOKEN, "w") as f:
         json.dump({"access_token": t["access_token"]}, f)
@@ -128,7 +135,7 @@ def create(names):
 if __name__ == "__main__":
     cmd, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if cmd == "login" and args:
-        login(args[0])
+        login(*args[:2])
     elif cmd == "match" and len(args) > 1:
         match(args[0], args[1:])
     elif cmd == "create" and len(args) > 1:

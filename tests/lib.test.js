@@ -40,7 +40,7 @@ test("generated data matches the printed kit", () => {
   const ctx = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../web/data.js"), "utf8"), ctx);
   const data = JSON.parse(JSON.stringify(ctx.window.BINGO_DATA));
-  assert.deepStrictEqual(data.map((g) => g.id), ["disney", "country", "rock", "pop"]);
+  assert.deepStrictEqual(data.map((g) => g.id), ["disney", "country", "rock", "pop", "motown", "hiphop", "dadrock", "metal", "hits2000"]);
   for (const g of data) {
     assert.strictEqual(g.songs.length, 42, g.id);
     assert.strictEqual(new Set(g.songs.map((s) => s.uri)).size, 42, `${g.id} unique tracks`);

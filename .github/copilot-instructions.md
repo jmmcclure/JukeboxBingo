@@ -8,12 +8,14 @@ See global instructions for cross-repo standards.
 python serve.py                       # caller app at http://127.0.0.1:8888 (must be 127.0.0.1 for Spotify OAuth)
 node --test                           # tests/lib.test.js: bingo logic, clip timing, data integrity
 python tools\build_data.py "<kit>"    # refresh songs in web/data.js, keeps card grids (needs network)
+.\android\build.ps1                   # build the Shield app; -Install <ip>:5555 to sideload it
 python tools\make_cards.py "<kit>"    # print the player card PDFs and verify them (needs pymupdf + playwright)
 ```
 
 ## Architecture
 
 - Static, dependency-free web app in `web/` (vanilla JS, no build step) so it can run in a browser or an Android TV WebView on the Shield.
+- `android/`: WebView shell for the Shield that loads the hosted page. Back and app-pause call hooks in `web/app.js`; change both together.
 - `web/lib.js`: pure logic (bingo lines, mid-song clip start, shuffle); exported for Node tests and the browser.
 - `web/spotify.js`: Spotify Web API with Authorization Code + PKCE (client ID only, no secret), playback control, optional Web Playback SDK speaker.
 - `web/app.js`: screens (home, caller, check, menu, settings), remote/D-pad focus navigation, game state in `localStorage` (`jb.*`).
@@ -25,6 +27,7 @@ python tools\make_cards.py "<kit>"    # print the player card PDFs and verify th
 
 - Card grids in `data.js` are the source of truth for the printed cards and the checker. Never reshuffle them: cards already printed would stop matching.
 - Every interactive element must carry `data-nav` and work with arrows + Enter only (10-foot UI, 1rem = 1/96 of screen width or 1/54 of height, whichever is smaller).
+- Held remote buttons send repeats: only arrows may act on `e.repeat`.
 - `render()` replaces the DOM: scope entrance animations to the `new-*` classes and give looping ones `--clock` so they don't restart. Animate only transform/opacity (Shield GPU).
 - Clips start between 35%–65% of the track and must end at least 2 s before the song does.
 - Never download or cut audio; playback goes through Spotify only.

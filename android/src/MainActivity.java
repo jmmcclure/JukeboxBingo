@@ -69,6 +69,18 @@ public class MainActivity extends Activity {
         web.loadUrl(HOME);
     }
 
+    private void retry() {
+        offline = false;
+        web.loadUrl(HOME);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // Apps started while the Shield sleeps have no network; recover once it wakes.
+        if (offline) retry();
+    }
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
@@ -82,10 +94,7 @@ public class MainActivity extends Activity {
         int key = e.getKeyCode();
         boolean ok = key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER || key == KeyEvent.KEYCODE_NUMPAD_ENTER;
         if (ok && offline) {
-            if (e.getAction() == KeyEvent.ACTION_UP) {
-                offline = false;
-                web.loadUrl(HOME);
-            }
+            if (e.getAction() == KeyEvent.ACTION_UP) retry();
             return true;
         }
         // Holding OK must not call several songs.

@@ -14,7 +14,7 @@
   .card:last-child { break-after: auto; }
   .cabinet-art { position: absolute; left: 29px; top: 29px; width: 758px; height: 998px; }
   .twinkle, .tile-lit { opacity: 1; }
-  .shoot, svg svg .twinkle, .drift, svg svg [stroke="#120a05"], svg svg [fill="#fff3c9"] { display: none; }
+  .shoot, svg svg .twinkle, .drift, svg svg [stroke="#120a05"], svg svg [fill="#fff3c9"], svg svg [fill="#5a0a28"], svg svg [stroke-width="7"][stroke="#ffc24a"] { display: none; }
 
   .crown { position: absolute; left: 0; right: 0; top: 98px; height: 150px; text-align: center; }
   .crown .script { display: block; font-size: 50px; text-shadow: 2px 3px 0 var(--edge); }
@@ -60,6 +60,12 @@
     <path fill="#fff" d="M182 121 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3Z"/>
     <circle cx="112" cy="178" r="6" fill="#2de2e6"/><circle cx="130" cy="136" r="4" fill="#ffe14d"/><circle cx="262" cy="104" r="5" fill="#ff3ea5"/><circle cx="82" cy="206" r="4" fill="#ff3ea5"/>`;
   const mirror = (art) => `${art}<g transform="translate(758 0) scale(-1 1)">${art}</g>`;
+  const HEART = "M0 10 C-14 -1 -14 -12 -6 -12 C-2 -12 0 -9 0 -6 C0 -9 2 -12 6 -12 C14 -12 14 -1 0 10Z";
+  const hearts = [[118, 190, 1.5], [168, 132, 1.1], [84, 226, 0.8], [246, 92, 0.9]].map(([x, y, k]) => `<path fill="#ff8fa3" transform="translate(${x} ${y}) scale(${k})" d="${HEART}"/>`).join("");
+  const meter = [5, 8, 4, 6].map((n, i) => Array.from({ length: n }, (_, r) => `<rect x="${64 + i * 25}" y="${222 - r * 12}" width="20" height="8" rx="2" fill="${r > 5 ? "#ff5a36" : "#ffd31a"}"/>`).join("")).join("");
+  const retro = [["#ff8b3d", 0], ["#ffc25e", 15], ["#f6e2ad", 30]].map(([c, d]) => `<path fill="none" stroke="${c}" stroke-width="10" d="M${50 + d} 240 V${206 - d * 0.1} L${190 - d * 0.4} ${142 + d * 0.8}"/>`).join("");
+  const shard = `<path fill="#6dff3b" stroke="#0b0f0f" stroke-width="3" stroke-linejoin="round" d="M150 118 L112 176 H138 L104 238 L176 162 H150 L178 118Z"/>`;
+  const bubbles = [[92, 196, 22], [142, 144, 14], [152, 206, 9], [70, 146, 8], [196, 106, 10]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c9f4ff" opacity=".55"/><circle cx="${x - r * 0.3}" cy="${y - r * 0.35}" r="${r * 0.28}" fill="#fff"/>`).join("");
   const TALL = {
     disney: { name: "62px", lift: "16px", path: "M4 962 V214 C4 116 130 88 240 60 C312 42 354 32 379 4 C404 32 446 42 518 60 C628 88 754 116 754 214 V962 Q754 994 722 994 H36 Q4 994 4 962Z",
       deco: mirror(spark(262, 100, 0.34) + spark(205, 124, 0.16) + spark(82, 168, 0.32) + spark(112, 138, 0.14) + spark(56, 206, 0.16)) },
@@ -67,9 +73,15 @@
       deco: mirror(lights) },
     rock: { name: "104px", lift: "0px", path: "M4 962 V186 L92 62 H226 L379 4 L532 62 H666 L754 186 V962 Q754 994 722 994 H36 Q4 994 4 962Z", deco: mirror(bolt) },
     pop: { name: "98px", lift: "-6px", path: "M4 962 V320 C4 110 170 4 379 4 C588 4 754 110 754 320 V962 Q754 994 722 994 H36 Q4 994 4 962Z", deco: mirror(disco) },
+    motown: { name: "92px", lift: "-4px", path: "M4 962 V204 Q4 142 82 140 Q98 50 242 58 Q292 4 379 4 Q466 4 516 58 Q660 50 676 140 Q754 142 754 204 V962 Q754 994 722 994 H36 Q4 994 4 962Z", deco: mirror(hearts) },
+    hiphop: { name: "66px", lift: "12px", path: "M4 962 V150 L40 114 H150 V44 Q150 4 190 4 H568 Q608 4 608 44 V114 H718 L754 150 V962 Q754 994 722 994 H36 Q4 994 4 962Z", deco: mirror(meter) },
+    dadrock: { name: "72px", lift: "10px", path: "M4 962 V182 Q4 152 34 140 L345 14 Q379 2 413 14 L724 140 Q754 152 754 182 V962 Q754 994 722 994 H36 Q4 994 4 962Z", deco: mirror(retro) },
+    metal: { name: "116px", lift: "-10px", path: "M4 962 V84 L70 178 L160 48 L236 106 L379 4 L522 106 L598 48 L688 178 L754 84 V962 Q754 994 722 994 H36 Q4 994 4 962Z", deco: mirror(shard) },
+    hits2000: { name: "60px", lift: "16px", path: "M4 962 V170 Q4 64 110 64 H216 Q248 4 310 4 H448 Q510 4 542 64 H648 Q754 64 754 170 V962 Q754 994 722 994 H36 Q4 994 4 962Z", deco: mirror(bubbles) },
   };
   const BALLS = ["#2f7df6", "#ee2f3c", "#f59a16", "#1fa85a", "#9a43e0"];
-  const FILL = { disney: ["#0b1040", "#4a3794"], country: ["#2c1508", "#2c1508"], rock: ["#0a0a0c", "#260809"], pop: ["#2f0757", "#c42689"] };
+  const FILL = { disney: ["#0b1040", "#4a3794"], country: ["#2c1508", "#2c1508"], rock: ["#0a0a0c", "#260809"], pop: ["#2f0757", "#c42689"],
+    motown: ["#4a0720", "#8a1a40"], hiphop: ["#10163a", "#6a3560"], dadrock: ["#17304f", "#b5623f"], metal: ["#060909", "#12261a"], hits2000: ["#04507e", "#3fb6e2"] };
   const Art = window.BingoArt, esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
   function cardHtml(g, card, n) {

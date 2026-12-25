@@ -5,6 +5,11 @@
 @font-face { font-family: Saloon; src: url(fonts/rye-400.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Gothic; src: url(fonts/pirataone-400.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Disco; src: url(fonts/righteous-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Soul; src: url(fonts/shrikhand-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Marker; src: url(fonts/permanentmarker-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Slab; src: url(fonts/alfaslabone-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Shred; src: url(fonts/metalmania-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Chrome; src: url(fonts/audiowide-400.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Body; font-weight: 500; src: url(fonts/barlowsemicondensed-500.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Body; font-weight: 700; src: url(fonts/barlowsemicondensed-700.woff2) format("woff2"); font-display: swap; }
 
@@ -37,6 +42,41 @@
   --display: Disco; --display-scale: 1;
   --daub-shape: circle(50%);
 }
+[data-theme="motown"] {
+  --a: #ffc24a; --a-hot: #fff2c9; --b: #ff8fa3; --b-hot: #ffe3e8; --cab: #7d1238; --cab-deep: #3d0519; --edge: #21020d;
+  --glass: #4d0a22; --ink: #fff5ec; --muted: #efbfc4; --paper: #fdf1dc; --paper-ink: #4a0a20; --paper-dim: #8a4a58;
+  --key: #a81f4c; --key-deep: #5e0c28; --daub: #f0486e; --daub-soft: #fbc4cd; --win: #d11a48;
+  --display: Soul; --display-scale: 0.95;
+  --daub-shape: polygon(50% 96%, 8% 52%, 2% 32%, 8% 14%, 24% 6%, 40% 10%, 50% 24%, 60% 10%, 76% 6%, 92% 14%, 98% 32%, 92% 52%);
+}
+[data-theme="hiphop"] {
+  --a: #ffd31a; --a-hot: #fff6c4; --b: #ff5a36; --b-hot: #ffd9cd; --cab: #2f3b66; --cab-deep: #131a35; --edge: #090d1f;
+  --glass: #1b2445; --ink: #fdfbf0; --muted: #b8c1e0; --paper: #f8f5e4; --paper-ink: #161d3d; --paper-dim: #565e80;
+  --key: #46568f; --key-deep: #232d55; --daub: #ff6a45; --daub-soft: #ffd0bf; --win: #e2350f;
+  --display: Marker; --display-scale: 0.92;
+  --daub-shape: polygon(50% 0, 59% 22%, 79% 8%, 76% 31%, 100% 35%, 82% 52%, 97% 71%, 73% 71%, 70% 96%, 51% 79%, 31% 97%, 29% 72%, 4% 73%, 18% 52%, 0 36%, 24% 31%, 21% 9%, 41% 22%);
+}
+[data-theme="dadrock"] {
+  --a: #ff8b3d; --a-hot: #ffe6cf; --b: #f6e2ad; --b-hot: #fffaea; --cab: #2f5a86; --cab-deep: #142c47; --edge: #0a1828;
+  --glass: #1c3b5b; --ink: #fff9ec; --muted: #c3d3e2; --paper: #faf1da; --paper-ink: #15304c; --paper-dim: #58708a;
+  --key: #4377ab; --key-deep: #204467; --daub: #ff8b3d; --daub-soft: #ffd7b5; --win: #d9540b;
+  --display: Slab; --display-scale: 0.86;
+  --daub-shape: polygon(50% 100%, 30% 80%, 12% 50%, 3% 22%, 8% 8%, 26% 2%, 50% 0, 74% 2%, 92% 8%, 97% 22%, 88% 50%, 70% 80%);
+}
+[data-theme="metal"] {
+  --a: #6dff3b; --a-hot: #e4ffd8; --b: #a9b5bd; --b-hot: #ffffff; --cab: #232a2b; --cab-deep: #0b0f0f; --edge: #000;
+  --glass: #101a13; --ink: #f3f8f4; --muted: #b0bdb5; --paper: #e8ede8; --paper-ink: #0f1a13; --paper-dim: #525e56;
+  --key: #38464a; --key-deep: #161e20; --daub: #55d62a; --daub-soft: #c5f3b4; --win: #1f8a0b;
+  --display: Shred; --display-scale: 1.12;
+  --daub-shape: polygon(18% 0, 50% 34%, 82% 0, 100% 18%, 66% 50%, 100% 82%, 82% 100%, 50% 66%, 18% 100%, 0 82%, 34% 50%, 0 18%);
+}
+[data-theme="hits2000"] {
+  --a: #6be4ff; --a-hot: #ecfcff; --b: #ff9c2b; --b-hot: #fff0d9; --cab: #0f7fb8; --cab-deep: #06405f; --edge: #03253a;
+  --glass: #0a5580; --ink: #f4fdff; --muted: #b8e3f2; --paper: #f3fbfe; --paper-ink: #063650; --paper-dim: #45758c;
+  --key: #1b97cf; --key-deep: #0a5580; --daub: #ff9c2b; --daub-soft: #ffdcae; --win: #e86f00;
+  --display: Chrome; --display-scale: 0.86;
+  --daub-shape: inset(6% round 30%);
+}
 
 * { box-sizing: border-box; }
 html { font-size: min(calc(100vw / 96), calc(100vh / 54)); }
@@ -51,12 +91,20 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .bg { opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0s 0.5s; }
 .bg svg { width: 100%; height: 100%; display: block; }
 [data-theme="disney"] > #backdrop .bg-disney, [data-theme="country"] > #backdrop .bg-country,
-[data-theme="rock"] > #backdrop .bg-rock, [data-theme="pop"] > #backdrop .bg-pop { opacity: 1; visibility: visible; transition: opacity 0.5s; }
+[data-theme="rock"] > #backdrop .bg-rock, [data-theme="pop"] > #backdrop .bg-pop,
+[data-theme="motown"] > #backdrop .bg-motown, [data-theme="hiphop"] > #backdrop .bg-hiphop,
+[data-theme="dadrock"] > #backdrop .bg-dadrock, [data-theme="metal"] > #backdrop .bg-metal,
+[data-theme="hits2000"] > #backdrop .bg-hits2000 { opacity: 1; visibility: visible; transition: opacity 0.5s; }
 .bg-disney { background: linear-gradient(#070b2e, #1c1b63 55%, #5a3f9e); }
 .bg-country { background: #1d0d04; }
-.bg-country::after, .bg-rock::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(0, 0, 0, 0.62)); }
+.bg-country::after, .bg-rock::after, .bg-motown::after, .bg-metal::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(0, 0, 0, 0.62)); }
 .bg-rock { background: linear-gradient(#0a0a0c, #1a0708); }
 .bg-pop { background: linear-gradient(#2a0650, #8a1391 60%, #d42a8c); }
+.bg-motown { background: #3d0519; }
+.bg-hiphop { background: linear-gradient(#10163a, #3b2a6b 50%, #e2603c 105%); }
+.bg-dadrock { background: linear-gradient(#17304f, #a34a4a 48%, #ffb25c 74%); }
+.bg-metal { background: linear-gradient(#050707, #0d1a10); }
+.bg-hits2000 { background: linear-gradient(#04507e, #17a3d6 60%, #a8ecff); }
 .twinkle, .tile-lit { animation: twinkle 3.6s ease-in-out infinite; }
 .tile-lit { opacity: 0.5; animation-duration: 2.4s; }
 .tw1 { animation-delay: -1.2s; } .tw2 { animation-delay: -2.4s; }
@@ -135,8 +183,10 @@ p, h1, h2 { margin: 0; font-weight: inherit; }
 .marquee .wordmark { font-size: 1.75rem; }
 .marquee h1 { font-size: 1.7rem; font-weight: 700; text-shadow: 0 0.1rem 0.4rem #000; }
 .marquee .badge { position: absolute; right: 0; top: 0; }
-.tiles { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; gap: 2.6rem; }
-.tile { border: 0; padding: 0; background: none; cursor: pointer; height: 31rem; width: 20.67rem; position: relative; transition: transform 0.18s; }
+/* Carousel: the strip slides so jukebox number --at sits mid-screen (tile 20.67 + gap 2.6 = 23.27). */
+.tiles { flex: 1; min-height: 0; display: flex; align-items: center; gap: 2.6rem; will-change: transform;
+  transform: translateX(calc(50% - 10.335rem - var(--at, 0) * 23.27rem)); transition: transform 0.28s ease-out; }
+.tile { border: 0; padding: 0; background: none; cursor: pointer; height: 31rem; width: 20.67rem; flex: none; position: relative; transition: transform 0.18s; }
 .tile::before { content: ""; position: absolute; inset: -3rem; background: radial-gradient(closest-side, var(--a), transparent); opacity: 0; transition: opacity 0.2s; }
 .tile .cabinet { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
 .tile:not(:focus) .t-a-hot, .tile:not(:focus) .t-b-hot { opacity: 0.15; }

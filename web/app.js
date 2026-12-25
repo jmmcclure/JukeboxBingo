@@ -184,13 +184,14 @@
     <div class="top-right">${wordmark()}${right || modeBadge()}</div></header>`;
 
   function viewHome() {
-    const tiles = DATA.map((g) => {
+    const at = Math.max(0, DATA.findIndex((g) => g.id === document.body.dataset.theme));
+    const tiles = DATA.map((g, i) => {
       const n = progressOf(g);
       const meta = n ? `${n} of ${g.songs.length} called` : `${g.songs.length} songs · ${g.cards.length} cards`;
-      return `<button class="tile" data-nav data-act="genre" data-id="${g.id}" data-theme="${g.id}" aria-label="${esc(g.name)}, ${meta}" ${S.genre === g ? "data-primary" : ""}>${Art.cabinet(g.id, esc(g.name), meta)}</button>`;
+      return `<button class="tile" data-nav data-act="genre" data-id="${g.id}" data-theme="${g.id}" aria-label="${esc(g.name)}, ${meta}" ${i === at ? "data-primary" : ""}>${Art.cabinet(g.id, esc(g.name), meta)}</button>`;
     }).join("");
     return `<header class="marquee">${wordmark()}<h1>Pick your jukebox</h1>${modeBadge()}</header>
-      <section class="tiles">${tiles}</section>
+      <section class="tiles" style="--at:${at}">${tiles}</section>
       <footer class="bar">${btn("settings", "Settings", "", "gear")}<span class="hint">Arrows move · OK selects · Back returns</span></footer>`;
   }
 
@@ -353,9 +354,18 @@
       e.preventDefault();
       // On the card screen, left/right always flips the card number.
       if (S.screen === "check" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return adjustCard(e.key === "ArrowLeft" ? -1 : 1);
+      // Left/right on a jukebox always moves to its neighbor, wrapping at the ends.
+      if (el && el.dataset.act === "genre" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        const tiles = [...el.parentElement.children], step = e.key === "ArrowLeft" ? -1 : 1;
+        return tiles[(tiles.indexOf(el) + step + tiles.length) % tiles.length].focus({ preventScroll: true });
+      }
+      // Up from the home footer returns to the jukebox in the middle, not the nearest one.
+      if (S.screen === "home" && e.key === "ArrowUp") return $app.querySelector(`.tile[data-id="${document.body.dataset.theme}"]`).focus({ preventScroll: true });
       return moveFocus(KEY_DIRS[e.key]);
     }
     if (typing) { if (e.key === "Enter") actions.connect(); return; }
+    // Holding a remote button repeats it; one press should only ever call one song.
+    if (e.repeat) return e.preventDefault();
     if (["Escape", "Backspace", "BrowserBack", "GoBack"].includes(e.key)) { e.preventDefault(); return back(); }
     if (S.screen === "caller") {
       const shortcut = { MediaPlayPause: "next", MediaTrackNext: "next", " ": "next", MediaTrackPrevious: "replay", r: "replay", v: "reveal", c: "check", m: "menu", ContextMenu: "menu" }[e.key];
@@ -364,7 +374,10 @@
   });
 
   $app.addEventListener("focusin", (e) => {
-    if (e.target.dataset.act === "genre") document.body.dataset.theme = e.target.dataset.id;
+    if (e.target.dataset.act !== "genre") return;
+    document.body.dataset.theme = e.target.dataset.id;
+    const strip = e.target.parentElement;
+    strip.style.setProperty("--at", [...strip.children].indexOf(e.target));
   });
 
   $app.addEventListener("click", (e) => {
