@@ -3,6 +3,7 @@
   const Lib = window.BingoLib;
   const Sp = window.Spotify_;
   const Art = window.BingoArt;
+  const TV = window.JukeboxTV; // added by the Shield app
   const store = Sp.store;
   const $app = document.getElementById("app");
   const $party = document.getElementById("party");
@@ -43,16 +44,22 @@
   };
 
   // ---------- playback ----------
+  const speaker = () => Lib.pickSpeaker(S.devices, { savedId: settings.deviceId, localId: S.localDevice, tvName: TV && TV.name() });
+
   async function resolveDevice() {
     if (settings.testMode) return null;
-    const list = await Sp.devices();
-    S.devices = list;
-    const pick = list.find((d) => d.id === settings.deviceId)
-      || list.find((d) => d.id === S.localDevice)
-      || list.find((d) => /shield/i.test(d.name))
-      || list.find((d) => d.is_active) || list[0];
-    if (!pick) throw new Error("No Spotify speaker found. Open Spotify on the Shield (or this PC), then try again.");
-    return pick.id;
+    S.devices = await Sp.devices();
+    if (TV && !speaker()) {
+      TV.startSpotify();
+      for (let i = 0; i < 15 && !speaker(); i++) {
+        await new Promise((r) => setTimeout(r, 1000));
+        S.devices = await Sp.devices();
+      }
+    }
+    if (speaker()) return speaker().id;
+    throw new Error(TV
+      ? `The Shield's Spotify isn't ready. Go to Menu, Settings, Open Spotify and choose ${S.account || "the game's account"}. Then come back and press Replay.`
+      : "No Spotify speaker found. Pick one in Settings.");
   }
 
   async function playClip() {
@@ -68,14 +75,19 @@
     try {
       Sp.activateLocal();
       const device = await resolveDevice();
+      if (seq !== playSeq) return;
       if (device) {
-        await Sp.play(device, song.uri, S.game.starts[idx]);
-        await Sp.waitUntilPlaying(song.uri);
         S.playingDevice = device;
+        await Sp.play(device, song.uri, S.game.starts[idx]);
+        // Stopped while the song was loading: silence it, unless another clip has taken over.
+        if (seq !== playSeq) { if (S.phase === "done") Sp.pause(device); return; }
+        await Sp.waitUntilPlaying(device, song.uri, S.game.starts[idx]);
       }
     } catch (e) {
       if (seq !== playSeq) return;
-      S.phase = "error"; render(); toast(e.message, 6000);
+      if (S.playingDevice) Sp.pause(S.playingDevice);
+      S.playingDevice = null;
+      S.phase = "error"; render(); toast(e.message, TV ? 12000 : 6000);
       return;
     }
     if (seq !== playSeq) return;
@@ -143,6 +155,7 @@
       try { S.devices = await Sp.devices(); render(); if (!S.devices.length) toast("No speakers yet. Open Spotify on the Shield, then refresh."); }
       catch (e) { toast(e.message); }
     },
+    openSpotify: () => TV.openSpotify(),
     device: (el) => { settings.deviceId = el.dataset.id; settings.deviceName = el.dataset.name; saveSettings(); render(); },
     card: (el) => adjustCard(el.dataset.dir === "-" ? -1 : 1),
   };
@@ -270,7 +283,7 @@
 
   function viewSettings() {
     const signedIn = Sp.signedIn();
-    const devs = S.devices.map((d) => `<button class="chip ${d.id === settings.deviceId ? "on" : ""}" data-nav data-act="device" data-id="${esc(d.id)}" data-name="${esc(d.name)}">${esc(d.name)}${d.is_active ? " ●" : ""}</button>`).join("");
+    const devs = S.devices.map((d) => `<button class="chip ${d === speaker() ? "on" : ""}" data-nav data-act="device" data-id="${esc(d.id)}" data-name="${esc(d.name)}">${esc(d.name)}${d.is_active ? " ●" : ""}</button>`).join("");
     return `${topBar("", `<h1 class="neon">Settings</h1>`)}
       <section class="settings">
         <div class="row"><label>Clip length</label>
@@ -283,7 +296,7 @@
             : `<input id="clientId" data-nav placeholder="Spotify Client ID" value="${esc(Sp.clientId())}" spellcheck="false">${btn("connect", "Connect Spotify")}`}</div></div>
         <div class="row"><label>Test mode (no audio)</label>
           <div class="ctl">${btn("testMode", settings.testMode ? "On" : "Off")}</div></div>
-        ${signedIn ? `<div class="row"><label>Speaker</label><div class="ctl wrap">${devs || `<span class="val dim">Press refresh</span>`}${btn("devices", "Refresh speakers", "", "replay")}</div></div>` : ""}
+        ${signedIn ? `<div class="row"><label>Speaker</label><div class="ctl wrap">${devs || `<span class="val dim">Press refresh</span>`}${btn("devices", "Refresh speakers", "", "replay")}${TV ? btn("openSpotify", "Open Spotify", "", "note") : ""}</div></div>` : ""}
         <p class="note">Redirect URI for your Spotify app: <code>${esc(Sp.redirectUri())}</code></p>
       </section>
       <footer class="bar">${btn("back", "Back", "", "back")}</footer>`;
@@ -399,7 +412,8 @@
     } catch (e) { toast(e.message, 6000); }
     if (Sp.signedIn()) {
       Sp.me().then((m) => { S.account = m.display_name || m.id; if (S.screen === "settings") render(); }).catch(() => {});
-      Sp.startLocalPlayer((id) => { S.localDevice = id; });
+      if (TV) TV.startSpotify();
+      else Sp.startLocalPlayer((id) => { S.localDevice = id; });
       if (S.screen === "settings") actions.devices();
     }
     render();

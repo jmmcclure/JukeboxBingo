@@ -78,24 +78,35 @@
     api("PUT", `/me/player/play?device_id=${encodeURIComponent(deviceId)}`, { uris: [uri], position_ms: positionMs });
   const pause = (deviceId) => api("PUT", `/me/player/pause?device_id=${encodeURIComponent(deviceId)}`).catch(() => null);
 
-  // Resolves once Spotify reports the track is actually playing, so the countdown matches what people hear.
-  async function waitUntilPlaying(uri, timeoutMs = 6000) {
+  // Resolves once Spotify reports the clip is actually playing, so the countdown matches what people hear.
+  // Spotify's TV app ignores position_ms and starts at 0:00, so it also needs a seek.
+  async function waitUntilPlaying(deviceId, uri, positionMs, timeoutMs = 8000) {
     const end = Date.now() + timeoutMs;
+    let sought = false;
     while (Date.now() < end) {
       const s = await api("GET", "/me/player").catch(() => null);
-      if (s && s.is_playing && s.item && s.item.uri === uri) return;
+      if (s && s.is_playing && s.item && s.item.uri === uri) {
+        if (s.progress_ms >= positionMs - 1500) return;
+        if (!sought) {
+          await api("PUT", `/me/player/seek?position_ms=${positionMs}&device_id=${encodeURIComponent(deviceId)}`);
+          sought = true;
+        }
+      }
       await new Promise((r) => setTimeout(r, 250));
     }
     throw new Error("Spotify didn't start playing. Check the speaker and try Replay.");
   }
 
-  // Optional: make this screen itself a Spotify Connect speaker (works in desktop browsers).
+  // Optional: make this screen itself a Spotify Connect speaker (desktop browsers only; Spotify refuses
+  // to license songs to the Shield app's WebView).
   let local = null;
   function startLocalPlayer(onReady) {
     if (local || !store.get("refresh")) return;
     root.onSpotifyWebPlaybackSDKReady = () => {
       local = new root.Spotify.Player({ name: "Jukebox Bingo (this screen)", getOAuthToken: (cb) => token().then(cb), volume: 0.9 });
       local.addListener("ready", ({ device_id }) => onReady(device_id));
+      ["initialization_error", "authentication_error", "account_error", "playback_error"].forEach((type) =>
+        local.addListener(type, ({ message }) => console.error(`Spotify player ${type}: ${message}`)));
       local.connect();
     };
     const s = document.createElement("script");

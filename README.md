@@ -34,6 +34,8 @@ The app has its own sign-in and settings, separate from any browser on the Shiel
 python tools\pair_tv.py <client id> <shield-ip>:5555 <path to adb.exe>   # needs: pip install websocket-client
 ```
 
+**Sound:** songs play through the Shield's own Spotify app, so they come out of whatever the Shield is connected to. The game starts Spotify in the background. Spotify for Android TV must be installed and set to the same account as the game; if someone switched its profile, use Settings → *Open Spotify* to switch it back. (Spotify refuses to license songs to the app's built-in web player.)
+
 ## Connect Spotify (one time)
 
 Requires Spotify **Premium** for the playing account.
@@ -41,7 +43,7 @@ Requires Spotify **Premium** for the playing account.
 1. developer.spotify.com → Dashboard → Create app.
 2. Redirect URIs (add both, exactly): `https://jmmcclure.github.io/JukeboxBingo/` and `http://127.0.0.1:8888/`. API: **Web API** (+ Web Playback SDK).
 3. In the app: Settings → paste the **Client ID** → Connect Spotify. (No client secret is used.) Settings shows the exact redirect URI for the URL you're on.
-4. Settings → Refresh speakers → pick one: *Jukebox Bingo (this screen)*, your Spotify desktop app, or **SHIELD** (open Spotify on the Shield first).
+4. The Shield app uses the Shield automatically. In a browser, *Jukebox Bingo (this screen)* is the default; Settings → Refresh speakers lists the others.
 5. Turn Test mode off.
 
 ## Remote / keyboard

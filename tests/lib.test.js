@@ -3,7 +3,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { bingoLines, describeLine, clipStart, stepClip, CLIP_CHOICES } = require("../web/lib.js");
+const { pickSpeaker, bingoLines, describeLine, clipStart, stepClip, CLIP_CHOICES } = require("../web/lib.js");
 
 const card = [...Array(25).keys()].map((i) => (i === 12 ? null : i));
 
@@ -34,6 +34,16 @@ test("clip length steps through choices and stops at the ends", () => {
   assert.strictEqual(stepClip(CLIP_CHOICES[0], -1), CLIP_CHOICES[0]);
   assert.strictEqual(stepClip(60, 1), 60);
   assert.strictEqual(stepClip(11, 1), 10, "unknown saved values snap to the nearest choice");
+});
+
+test("the Shield plays through its own Spotify app and never guesses another room", () => {
+  const echo = { id: "e", name: "Kitchen Echo", type: "Speaker", is_active: true };
+  const web = { id: "w", name: "SHIELD", type: "Computer" };
+  const shield = { id: "s", name: "SHIELD", type: "TV" };
+  assert.strictEqual(pickSpeaker([echo, web, shield], { savedId: "gone", tvName: "SHIELD" }), shield);
+  assert.strictEqual(pickSpeaker([echo], { savedId: "", tvName: "SHIELD" }), null);
+  assert.strictEqual(pickSpeaker([echo, shield], { savedId: "e", tvName: "SHIELD" }), echo, "a speaker the host chose wins");
+  assert.strictEqual(pickSpeaker([{ ...echo, is_active: false }], { savedId: "" }), null);
 });
 
 test("generated data matches the printed kit", () => {

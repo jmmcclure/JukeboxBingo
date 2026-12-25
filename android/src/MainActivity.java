@@ -1,14 +1,19 @@
 package com.jmmcclure.jukeboxbingo;
 
 import android.app.Activity;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.IBinder;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.webkit.PermissionRequest;
-import android.webkit.WebChromeClient;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -22,8 +27,51 @@ public class MainActivity extends Activity {
         "<body style='background:#140a1e;color:#fff;font:28px sans-serif;display:grid;place-content:center;height:100vh;margin:0;text-align:center'>"
         + "<h1>Can't reach Jukebox Bingo</h1><p>Check the Shield's internet connection, then press OK to try again.</p></body>";
 
+    private static final String SPOTIFY = "com.spotify.tv.android";
+
     private WebView web;
     private boolean offline;
+    private boolean spotifyBound;
+
+    // Staying bound keeps Spotify running in the background, where the game controls it as a speaker.
+    private final ServiceConnection spotify = new ServiceConnection() {
+        @Override public void onServiceConnected(ComponentName name, IBinder service) {}
+        @Override public void onServiceDisconnected(ComponentName name) {}
+    };
+
+    /** window.JukeboxTV in web/app.js. */
+    private class Bridge {
+        /** The name Spotify's TV app shows as a speaker. */
+        @JavascriptInterface
+        public String name() {
+            return Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME);
+        }
+
+        @JavascriptInterface
+        public void startSpotify() {
+            runOnUiThread(() -> bindSpotify());
+        }
+
+        @JavascriptInterface
+        public void openSpotify() {
+            runOnUiThread(() -> {
+                Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(SPOTIFY);
+                if (i != null) startActivity(i);
+            });
+        }
+    }
+
+    private void bindSpotify() {
+        unbindSpotify();
+        Intent i = new Intent("android.media.browse.MediaBrowserService").setPackage(SPOTIFY);
+        bindService(i, spotify, Context.BIND_AUTO_CREATE);
+        spotifyBound = true;
+    }
+
+    private void unbindSpotify() {
+        if (spotifyBound) unbindService(spotify);
+        spotifyBound = false;
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -42,20 +90,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
 
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onPermissionRequest(PermissionRequest request) {
-                // Spotify's player needs protected playback; nothing else is granted.
-                boolean ours = HOME.startsWith(request.getOrigin().toString()) || "sdk.scdn.co".equals(request.getOrigin().getHost());
-                for (String r : request.getResources()) {
-                    if (ours && PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID.equals(r)) {
-                        request.grant(new String[] {r});
-                        return;
-                    }
-                }
-                request.deny();
-            }
-        });
+        web.addJavascriptInterface(new Bridge(), "JukeboxTV");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
@@ -131,6 +166,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        unbindSpotify();
         web.destroy();
         super.onDestroy();
     }
